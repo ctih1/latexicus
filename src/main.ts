@@ -8,6 +8,10 @@ if (window) {
         showNotification(await t("notification_loaded"), 3000);
         addLatexicusIndicator();
         addEventListener("paste", async e => {
+            const date = new Date();
+            if(date.getDate() === 14 && (date.getMonth()+1)===2) {
+                showNotification(await t("valentines_notif"), 2000);
+            }
             document.getElementById("report-section")!.style.display = "none";
 
             if (!e.clipboardData) {

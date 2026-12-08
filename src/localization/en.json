@@ -35,5 +35,6 @@
     "always_convert_d": "Always tries to convert calculations, even if Latexicus doesn't detect any LaTeX.",
     "allow_b_tools_settings_h": "Allow the use of B-section tools",
     "allow_b_tools_settings_d": "Enables the use of binomials and factorials (e.g. 5! = 5*4*3*2*1)",
-    "b_tools_warning": "Enable the use of B-section tools in the settings to unlock \"{token}\""
+    "b_tools_warning": "Enable the use of B-section tools in the settings to unlock \"{token}\"",
+    "valentines_notif": "Happy valentines day! I LOVE YOU <3"
 }

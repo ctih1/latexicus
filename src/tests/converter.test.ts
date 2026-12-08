@@ -4,7 +4,8 @@ import {
     convertToString,
     FuckedToken,
     needsMultiplication,
-    parseEntireCalculation
+    parseEntireCalculation,
+    stripLetters
 } from "../converter";
 
 test("basic multiplication detection with numbers", async () => {
@@ -102,9 +103,11 @@ test("multiplication with functions on both sides", async () => {
 
 test("exponents", async () => {
     expect(await parseEntireCalculation("2^2")).toBe("2^2");
-    expect(await parseEntireCalculation("2^{2.5}")).toBe("2^2.5");
-    expect(await parseEntireCalculation("2^{\\frac{2.5}{8}}")).toBe("2^(2.5/8)");
-    expect(await parseEntireCalculation("8^{12}+8")).toBe("8^12+8");
+    expect(await parseEntireCalculation("2^{2.5}")).toBe("2^(2.5)");
+    expect(await parseEntireCalculation("2^{\\frac{2.5}{8}}")).toBe("2^((2.5/8))");
+    expect(await parseEntireCalculation("8^{12}+8")).toBe("8^(12)+8");
+    expect(await parseEntireCalculation("8^{-2}")).toBe("8^(-2)")
+    expect(await parseEntireCalculation("8^{-2}", {stripLetters: true})).toBe("8^(-2)")
 });
 
 test("basic sqrt", async () => {
@@ -214,4 +217,19 @@ test("hard all-in-ones", async () => {
             stripLetters: true
         })
     ).toBe("15.5*(12/8^2)+sin(20)+5*√(25;2)-(5*4*3*2*1)");
+    expect(await parseEntireCalculation("\\frac{110N\\cdot45s\\cdot10^{-3}}{2}", {stripLetters: true})).toBe("((110*45*10^(-3))/2)")
+    expect(await parseEntireCalculation("\\frac{1}{2}\\cdot 71kg\\cdot 28^2-71kg\\cdot 9{,}81ms\\cdot 66m", {stripLetters: true})).toBe("(1/2)*71*28^2-71*9.81*66")
+});
+
+test("nested exponents", async () => {
+   expect(await parseEntireCalculation("8^{4-2}")).toBe("8^(4-2)");
+    expect(await parseEntireCalculation("8^{4\\cdot2}")).toBe("8^(4*2)");
+    expect(await parseEntireCalculation("71kg\\cdot28^2-71kg", {stripLetters: true})).toBe("71*28^2-71")
+    expect(await parseEntireCalculation("71kg\\cdot28^{2\\cdot2}-71kg", {stripLetters: true})).toBe("71*28^(2*2)-71")
+});
+
+
+test("Stripping letters", async () => {
+    const res = await parseEntireCalculation("71kg\\cdot8pi");
+    expect(stripLetters(res)).toBe("71*8*pi")
 });

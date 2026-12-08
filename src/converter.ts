@@ -104,14 +104,14 @@ export async function convertToString(
     );
     let output = "";
 
-    // console.log(JSON.stringify({ nested: nested, ...token }, undefined, 2));
-
     if (token.type === "TeXRaw") {
-        const stripLettersRegex = /([0-9.]+)[A-Za-z]+(.*)/;
-        if (options.stripLetters && stripLettersRegex.test(token.text!)) {
-            const result = stripLettersRegex.exec(token.text!)!;
-            token.text = result[1] + result[2];
-        }
+        // const stripLettersRegex = /(([0-9.]+)[A-Za-z]+(.*))/;
+        // if (options.stripLetters) {
+        //     while(stripLettersRegex.test(token.text!)) {
+        //         const result = stripLettersRegex.exec(token.text!)!;
+        //         token.text = token.text!.replace(result[1], result[2]);
+        //     }
+        // }
 
         if (
             previousToken &&
@@ -185,7 +185,7 @@ export async function convertToString(
 
                     for (let j = 0; j < arg.latex.length; j++) {
                         const [value, parsedToken] = await convertToString(
-                            arg.latex[j] as FuckedToken,
+                            arg.latex.flat(Infinity)[j] as FuckedToken,
                             lastToken || token,
                             [...tokenTree, token],
                             options
@@ -283,10 +283,43 @@ export async function convertToString(
     return [output, token];
 }
 
+export function stripLetters(parsed: string): string {
+    const stripRegex = /([0-9]+)(?!pi|e)([A-Za-z]+)/
+    let result = parsed;
+    let parsedRegexPart = stripRegex.exec(parsed);
+    while(parsedRegexPart) {
+        if(!parsedRegexPart[1]) continue;
+        console.log(parsedRegexPart);
+        const shit = parsedRegexPart[1];
+        if(shit === "pi" || shit === "e") {
+            break;
+        }
+        result = result.replace(parsedRegexPart[0], shit);
+        parsedRegexPart = stripRegex.exec(result);
+        console.log(parsedRegexPart);
+    }
+    return result;
+}
+
 export async function parseEntireCalculation(calc: string, options: Options = {}): Promise<string> {
+    if(options.stripLetters) {
+        options.stripLetters = false;
+        const result = await parseEntireCalculation(calc, options);
+        return await stripLetters(result);
+    }
     let lastToken: FuckedToken | undefined = undefined;
     let output = "";
-    for (const token of latexParser
+    
+    // gpt made regex
+    const exponentParensRegex = /(.*)\^\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)/;
+    while(exponentParensRegex.test(calc)) {
+        const result = exponentParensRegex.exec(calc)!;
+        calc = `${result[1]}^(${result[2]})${result[3]??""}`
+        console.log(calc);
+    }
+
+
+    const tokens = latexParser
         .parse(
             calc
                 .replaceAll("{,}", ".")
@@ -298,7 +331,17 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
                 .replaceAll("Pi", "\\Pi")
                 .replaceAll("pi", "\\pi")
                 .replaceAll(" ", "")
-        )
+        );
+
+
+    if(!tokens.value) {
+
+        console.log(calc);
+        console.log(tokens);
+        return new Promise(c => c(""));
+    }
+    
+    for (const token of tokens
         .value!.flat(Infinity)) {
         const [val, parsedToken] = await convertToString(
             token as FuckedToken,
