@@ -36,5 +36,7 @@
     "allow_b_tools_settings_h": "Allow the use of B-section tools",
     "allow_b_tools_settings_d": "Enables the use of binomials and factorials (e.g. 5! = 5*4*3*2*1)",
     "b_tools_warning": "Enable the use of B-section tools in the settings to unlock \"{token}\"",
-    "valentines_notif": "Happy valentines day! I LOVE YOU <3"
+    "valentines_notif": "Happy valentines day! I LOVE YOU <3",
+    "hide_loaded_h": "Hide 'loaded' notification",
+    "hide_loaded_d": "Hides the notification that says Latexicus has been loaded."
 }

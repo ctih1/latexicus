@@ -5,7 +5,12 @@ import { t } from "./localization";
 
 if (window) {
     (async () => {
-        showNotification(await t("notification_loaded"), 3000);
+        const settings = await browser.storage.sync.get([
+            "hide-loaded"
+        ]);
+        if(!settings["hide-loaded"]) {
+            showNotification(await t("notification_loaded"), 3000);
+        }
         addLatexicusIndicator();
         addEventListener("paste", async e => {
             const date = new Date();
