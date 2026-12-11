@@ -42,4 +42,7 @@ To update the version number: `python3 update_version.py`
   <img src="https://img.shields.io/github/v/release/ctih1/latexicus">
 </p>
 
-[![chrome web store](https://developer.chrome.com/static/docs/webstore/branding/image/UV4C4ybeBTsZt43U4xis.png)](https://chromewebstore.google.com/detail/latexicus/fifmdpdfjgjjikccbdijdahckebpdeif)
+<p float="left">
+  <a href="https://chromewebstore.google.com/detail/latexicus/fifmdpdfjgjjikccbdijdahckebpdeif"><img src="https://developer.chrome.com/static/docs/webstore/branding/image/UV4C4ybeBTsZt43U4xis.png" height="60px"></a>
+  <a href="https://addons.mozilla.org/firefox/addon/latexicus/"><img height="60px" src="https://extensionworkshop.com/assets/img/documentation/publish/get-the-addon-178x60px.dad84b42.png"></a>
+</p>
