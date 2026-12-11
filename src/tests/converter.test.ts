@@ -222,14 +222,14 @@ test("hard all-in-ones", async () => {
 });
 
 test("nested exponents", async () => {
-   expect(await parseEntireCalculation("8^{4-2}")).toBe("8^(4-2)");
+    expect(await parseEntireCalculation("8^{4-2}")).toBe("8^(4-2)");
     expect(await parseEntireCalculation("8^{4\\cdot2}")).toBe("8^(4*2)");
     expect(await parseEntireCalculation("71kg\\cdot28^2-71kg", {stripLetters: true})).toBe("71*28^2-71")
     expect(await parseEntireCalculation("71kg\\cdot28^{2\\cdot2}-71kg", {stripLetters: true})).toBe("71*28^(2*2)-71")
 });
 
 
-test("Stripping letters", async () => {
+test("stripping letters", async () => {
     const res = await parseEntireCalculation("71kg\\cdot8pi");
     expect(stripLetters(res)).toBe("71*8*pi")
 });

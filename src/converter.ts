@@ -156,7 +156,11 @@ export async function convertToString(
                       )
                     : undefined;
 
-            const value: number = Parser.evaluate(innerValue);
+            try {
+                var value: number = Parser.evaluate(innerValue);
+            } catch(error) {
+                throw new Error(await t("error_parser", {"error": error as string}));
+            }
             console.log(`value: ${value}`);
             if (value === 0) {
                 output = "0*";

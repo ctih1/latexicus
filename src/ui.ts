@@ -64,6 +64,7 @@ if (isBrowser) {
             );
             if (status) {
                 showNotification(await t("send_error_request_sent"), 6000);
+                document.getElementById("report-section")!.style.display = "none";
             } else {
                 showNotification(await t("send_error_request_fail"), 12000, "error");
             }

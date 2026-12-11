@@ -38,5 +38,6 @@
     "b_tools_warning": "Salli B-osan työkalujen käyttö asetuksista käyttääkseen \"{token}\"",
     "valentines_notif": "Hyvää ystävänpäivää! RAKASTAN SUA <3",
     "hide_loaded_h": "Piilota 'ladattu' -ilmoitus",
-    "hide_loaded_d": "Piilottaa ilmoituksen, joka kertoo, että Latexicus on ladattu."
+    "hide_loaded_d": "Piilottaa ilmoituksen, joka kertoo, että Latexicus on ladattu.",
+    "error_parser": "Virhe laskussa: {error}"
 }

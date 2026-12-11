@@ -3,6 +3,7 @@ import { localizeAll } from "./localization";
 const SETTING_IDS = [
     "remove-characters",
     "hide-green-dot",
+    "hide-loaded",
     "equals-strategy",
     "lang-select",
     "hide-error-prompt",
@@ -11,8 +12,8 @@ const SETTING_IDS = [
 ];
 
 const DEFAULT_VALUES: { [key: string]: string } = {
-    "equals-strategy": "left",
-    "lang-select": "en"
+    "equals-strategy": "longer",
+    "lang-select": "fi"
 };
 
 async function initializeSettings() {
