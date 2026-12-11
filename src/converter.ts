@@ -339,7 +339,6 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
 
 
     if(!tokens.value) {
-
         console.log(calc);
         console.log(tokens);
         return new Promise(c => c(""));
