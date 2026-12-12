@@ -1,4 +1,5 @@
 import { localizeAll } from "./localization";
+import { logg } from "./loggy";
 import Settings, { DefaultValues, SettingsTypes } from "./settingsStore";
 
 async function initializeSettings() {
@@ -13,7 +14,7 @@ async function initializeSettings() {
         ) as HTMLInputElement | null;
 
         if (!targetElement) {
-            console.warn(`Failed to get element ${settingId}`);
+            logg("warn", `Failed to initialize setting for ${settingId}`);
             continue;
         }
 
@@ -30,7 +31,7 @@ async function initializeSettings() {
         targetElement.addEventListener("change", async _ => {
             const element = document.getElementById(settingId) as HTMLInputElement | null;
             if (!element) {
-                console.warn("Failed to get change element");
+                logg("error", `Failed to hook change for "${settingId}".`);
                 return;
             }
 

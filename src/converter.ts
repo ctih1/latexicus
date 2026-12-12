@@ -1,7 +1,8 @@
 import { latexParser } from "latex-parser";
-import { showNotification } from "./ui";
+import { Notification } from "./ui/notifications";
 import { t } from "./localization";
 import { Parser } from "expr-eval";
+import { logg } from "./loggy";
 
 interface FuckedArg {
     type: string;
@@ -29,54 +30,75 @@ export function needsMultiplication(
     tokenTree: FuckedToken[] = []
 ): boolean {
     if (last === undefined) {
-        console.debug("Last token not set, denying *");
+        logg("info", "Deny: no last token");
         return false;
     }
     if (currentOutput.trimEnd().endsWith("*") || currentOutput.trimEnd().endsWith("(")) {
+        logg("info", "Deny: endswith * or (");
         console.debug("Current output already has * or ends with (");
         return false;
     }
     if (/^(\+|\-|\*|\/)/.test(current.text || "")) {
+        logg("info", "Deny: regex for +-*/ start");
         return false;
     }
 
     const targetCurrentText = current.name || current.text!;
     const targetPrevText = last.name || last.text!;
     if (targetCurrentText === ")" || targetCurrentText === "(") {
+        logg("info", "Deny: Current is ) or (");
         return false;
     }
     if (
         (targetCurrentText.startsWith("(") || targetCurrentText.endsWith(")")) &&
         funcsWithParenthesis.includes(last.name || "")
     ) {
-        console.debug("Current target endswith )");
+        logg("info", "Deny: Crrent target ends- or startswith () and last was func w parens");
         return false;
     }
     if (last.name === "sqrt") {
+        logg("info", "Deny: last=sqrt");
         return false;
     }
-    if (targetPrevText.endsWith("(")) return false;
+    if (targetPrevText.endsWith("(")) {
+        logg("info", "Deny: previous endswith (");
+        return false;
+    }
 
     if (last.name === "frac" && tokenTree.at(-1)?.name === "frac") {
-        console.debug("Inside fraction, denying *");
+        logg("info", "Deny: last=frac & latest frac (is inside fraction)");
         return false;
     }
 
     if (last.type === "TeXRaw") {
-        if (last.text!.endsWith("+") || last.text!.endsWith("-") || last.text!.endsWith("^"))
+        if (last.text!.endsWith("+") || last.text!.endsWith("-") || last.text!.endsWith("^")) {
+            logg("info", "Deny: last TeXRaw & (lastText+ | lastText- | lastText^)");
             return false;
+        }
 
-        console.log("allowing comma texraw");
-        if (!!Number(last.text)) return true;
-        if (current.type === "TeXComm") return true;
+        if (current.type === "TeXComm" || !!Number(last.text)) {
+            logg("info", "Allow: last TeXRaw & now TeXComm | last number");
+            return true;
+        }
     } else if (last.type === "TeXComm") {
-        if (last.name === "cdot") return false;
+        if (last.name === "cdot") {
+            logg("info", "Deny: last cdot");
+            return false;
+        }
         if (current.type === "TeXComm") {
-            if (funcsWithParenthesis.includes(last.name!)) return false;
-            if (tokenTree.at(-1)?.name === "sqrt") return false;
-            if (last.name === "frac" && current.name === "frac") return false;
-            console.log("allowing comma texcomm");
-
+            if (funcsWithParenthesis.includes(last.name!)) {
+                logg("info", "Deny: is in funcs w parenthesis");
+                return false;
+            }
+            if (tokenTree.at(-1)?.name === "sqrt") {
+                logg("info", "Deny: Latest token sqrt");
+                return false;
+            }
+            if (last.name === "frac" && current.name === "frac") {
+                logg("info", "Deny: now & last is `frac`");
+                return false;
+            }
+            logg("info", "Allow: last=TeXComm & current=TeXComm");
             return true;
         } else {
             return true;
@@ -124,7 +146,7 @@ export async function convertToString(
         }
 
         if (token.text?.includes("!") && !options.allowBSectionTools) {
-            showNotification(await t("b_tools_warning", { token: "!" }), 15000, "error");
+            new Notification(await t("b_tools_warning", { token: "!" }), 15000, "error").show();
         }
 
         if (inexplicitParensRegex.test(token.text!)) {
@@ -134,8 +156,7 @@ export async function convertToString(
 
         if (token.text?.includes("!") && options.allowBSectionTools) {
             const parts = breakupCalculation(token.text!);
-            console.log("parts:");
-            console.log(parts);
+            logg("info", `Broken up calculation parts: ${JSON.stringify(parts)}`);
 
             let targetIndex = 0;
             let targetPart = "";
@@ -149,9 +170,10 @@ export async function convertToString(
                 break;
             }
 
-            console.log(targetIndex, targetPart);
+            logg("info", `targetIndex, targetPart: ${targetIndex},${targetPart}`);
             const [before, after, empty] = targetPart.split("!", 3);
-            console.log([before, after, empty]);
+
+            logg("info", `Before, after, empty !: ${JSON.stringify([before, after, empty])}`);
 
             const innerValue = await parseEntireCalculation(before, options);
             const outerValue: string | undefined =
@@ -165,9 +187,10 @@ export async function convertToString(
             try {
                 var value: number = Parser.evaluate(innerValue);
             } catch (error) {
+                logg("error", error);
                 throw new Error(await t("error_parser", { error: error as string }));
             }
-            console.log(`value: ${value}`);
+            logg("info", `Factorial value: ${value}`);
             if (value === 0) {
                 output = "0*";
             } else {
@@ -258,29 +281,29 @@ export async function convertToString(
 
             case "binom": {
                 if (!options.allowBSectionTools) {
-                    showNotification(
+                    new Notification(
                         await t("b_tools_warning", { token: "binom" }),
                         15000,
                         "error"
-                    );
+                    ).show();
                     break;
                 }
                 // n=5, k=3
                 const firstArgN = token.arguments[0].latex[0];
                 const secondArgK = token.arguments[1].latex[0];
                 const transformedStatement = `\\frac{${firstArgN.text}!}{${secondArgK.text}!(${firstArgN.text}-${secondArgK.text})!}`;
-                console.log(transformedStatement);
+                logg("info", `Transformed binom into "${transformedStatement}"`);
 
                 output += await parseEntireCalculation(transformedStatement, options);
                 break;
             }
 
             default: {
-                showNotification(
+                new Notification(
                     await t("notification_unrecogn_token", { token: token.name! }),
                     8000,
                     "error"
-                );
+                ).show();
                 break;
             }
         }
@@ -297,16 +320,18 @@ export function stripLetters(parsed: string): string {
     const stripRegex = /([0-9]+)(?!pi|e|.*(sin|cos|tan)|log|ln)([A-Za-z]+)/;
     let result = parsed;
     let parsedRegexPart = stripRegex.exec(parsed);
-    while (parsedRegexPart) {
+    let iters = 0;
+    while (parsedRegexPart && iters < 1024 * 8) {
         if (!parsedRegexPart[1]) continue;
-        console.log(parsedRegexPart);
+        logg("info", `(${iters}) Strip leters regex parts: ${parsedRegexPart}`);
         const shit = parsedRegexPart[1];
         if (shit === "pi" || shit === "e") {
             break;
         }
         result = result.replace(parsedRegexPart[0], shit);
         parsedRegexPart = stripRegex.exec(result);
-        console.log(parsedRegexPart);
+
+        iters++;
     }
     return result;
 }
@@ -324,8 +349,9 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
     const exponentParensRegex = /(.*)\^\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)/;
     while (exponentParensRegex.test(calc)) {
         const result = exponentParensRegex.exec(calc)!;
+        const oldCalc = calc;
         calc = `${result[1]}^(${result[2]})${result[3] ?? ""}`;
-        console.log(calc);
+        logg("info", `Rewrote power: ${oldCalc}->${calc}`);
     }
 
     const tokens = latexParser.parse(
@@ -342,12 +368,11 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
     );
 
     if (!tokens.value) {
-        console.log(calc);
-        console.log(tokens);
-        return new Promise(c => c(""));
+        logg("error", `No token value: ${JSON.stringify(calc)}\n${JSON.stringify(tokens)}`);
+        throw new Error("No token value");
     }
 
-    console.log(tokens.value!.flat(Infinity));
+    logg("info", `Flattened tokens: ${tokens.value!.flat(Infinity)}`);
 
     for (const token of tokens.value!.flat(Infinity)) {
         const [val, parsedToken] = await convertToString(

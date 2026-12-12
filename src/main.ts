@@ -1,17 +1,20 @@
 import { parseEntireCalculation } from "./converter";
-import { addLatexicusIndicator, showNotification } from "./ui";
+import { addLatexicusIndicators } from "./ui/ui";
+import { Notification } from "./ui/notifications";
 
 import { t } from "./localization";
 import Settings from "./settingsStore";
+import { logg } from "./loggy";
 
 if (window) {
     (async () => {
         const settings = await Settings.getInstance();
 
+        new Notification("Moro moro", 10000).show();
         if (!settings.getSetting("hide-loaded")) {
-            showNotification(await t("notification_loaded"), 3000);
+            new Notification(await t("notification_loaded"), 3000).show();
         }
-        addLatexicusIndicator(await settings.getSetting("hide-green-dot"));
+        addLatexicusIndicators(await settings.getSetting("hide-green-dot"));
 
         addEventListener("paste", async e => {
             if (!e.clipboardData) {
@@ -24,7 +27,7 @@ if (window) {
             try {
                 const date = new Date();
                 if (date.getDate() === 14 && date.getMonth() + 1 === 2) {
-                    showNotification(await t("valentines_notif"), 2000);
+                    new Notification(await t("valentines_notif"), 2000).show();
                 }
                 document.getElementById("report-section")!.style.display = "none";
 
@@ -39,7 +42,7 @@ if (window) {
 
                 if (text.includes("=")) {
                     const parts = text.split("=", 2);
-                    console.log(parts);
+                    logg("info", `(Equals remove) Parts: ${JSON.stringify(parts)}`);
                     if (equalsSplitStrat === "left") {
                         text = parts[0];
                     }
@@ -74,14 +77,14 @@ if (window) {
                 }, 250);
 
                 if (/(sin|cos|tan)[0-9]+/.test(text) && false) {
-                    showNotification(await t("notification_sincos_error"), 15000, "error");
+                    new Notification(await t("notification_sincos_error"), 15000, "error").show();
                 } else {
-                    showNotification(await t("notification_converted"), 4000);
+                    new Notification(await t("notification_converted"), 4000).show();
                 }
             } catch (exception) {
                 document.body.dataset.latexicusOutput = exception as string;
-                console.log("Handling exception!!");
-                showNotification(exception as string, 15000, "error");
+                logg("warn", `Exception while converting: ${exception as string}`);
+                new Notification(exception as string, 15000, "error").show();
 
                 setTimeout(() => {
                     document.getElementById("report-section")!.style.display = "flex";

@@ -1,5 +1,5 @@
 {
-  "include": ["src/*.ts"],
+  "include": ["src/*.ts", "src/ui/ui.ts"],
   "compilerOptions": {
       "module": "NodeNext",
       "moduleResolution": "nodenext",
