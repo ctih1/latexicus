@@ -1,55 +1,43 @@
 import { localizeAll } from "./localization";
-
-const SETTING_IDS = [
-    "remove-characters",
-    "hide-green-dot",
-    "hide-loaded",
-    "equals-strategy",
-    "lang-select",
-    "hide-error-prompt",
-    "always-convert",
-    "b-tools"
-];
-
-const DEFAULT_VALUES: { [key: string]: string } = {
-    "equals-strategy": "longer",
-    "lang-select": "fi"
-};
+import Settings, { DefaultValues, SettingsTypes } from "./settingsStore";
 
 async function initializeSettings() {
-    for (const settingId of SETTING_IDS) {
+    const settings = await Settings.getInstance();
+    const allSettings = await settings.getAllSettings();
+
+    for (const settingId of Object.keys(allSettings)) {
+        if (settingId.startsWith("_")) continue;
+
         const targetElement: HTMLInputElement | null = document.getElementById(
             settingId
         ) as HTMLInputElement | null;
+
         if (!targetElement) {
             console.warn(`Failed to get element ${settingId}`);
             continue;
         }
 
-        let settingsValue: any = (await browser.storage.sync.get([settingId]))[settingId];
-        if (settingsValue === undefined) {
-            settingsValue = DEFAULT_VALUES[settingId] || false;
-            const settings: { [k: string]: any } = {};
-            settings[settingId] = settingsValue;
-            await browser.storage.sync.set(settings);
-        }
+        const settingsValue = allSettings[settingId as keyof SettingsTypes];
+
         if (settingsValue === true) {
             targetElement.checked = true;
         } else if (settingsValue === false) {
             targetElement.checked = false;
         } else {
-            targetElement.value = settingsValue;
+            targetElement.value = settingsValue as string;
         }
 
         targetElement.addEventListener("change", async _ => {
-            const settings: { [k: string]: any } = {};
             const element = document.getElementById(settingId) as HTMLInputElement | null;
             if (!element) {
                 console.warn("Failed to get change element");
                 return;
             }
-            settings[settingId] = element.value === "on" ? element.checked : element.value;
-            await browser.storage.sync.set(settings);
+
+            await settings.setSetting(
+                settingId as keyof SettingsTypes,
+                element.value === "on" ? element.checked : element.value
+            );
         });
     }
 

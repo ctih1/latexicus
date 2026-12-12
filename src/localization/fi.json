@@ -39,5 +39,7 @@
     "valentines_notif": "Hyvää ystävänpäivää! RAKASTAN SUA <3",
     "hide_loaded_h": "Piilota 'ladattu' -ilmoitus",
     "hide_loaded_d": "Piilottaa ilmoituksen, joka kertoo, että Latexicus on ladattu.",
-    "error_parser": "Virhe laskussa: {error}"
+    "error_parser": "Virhe laskussa: {error}",
+    "vote_feature_h": "Äänestä seuraavaa ominaisuutta",
+    "vote_feature_d": "Antaa sinun valita mikä ominaisuus lisätään Latexicuseen seuraavaksi"
 }

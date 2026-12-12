@@ -1,6 +1,5 @@
 import { t } from "./localization";
-
-const VERSION="0.3.2";
+import Settings, { randomString, VERSION } from "./settingsStore";
 
 try {
     window;
@@ -9,13 +8,16 @@ try {
     var isBrowser = false;
 }
 
-async function submitReport(currentLatex: string, output: string): Promise<boolean> {
+async function submitAndSaveReport(currentLatex: string, output: string): Promise<boolean> {
+    const settings = await Settings.getInstance();
+
     const res = await fetch("https://ctih1.fi/api/latexicus", {
         method: "POST",
         body: JSON.stringify({
             latexText: currentLatex,
             outputText: output,
-            latexicusVersion: VERSION
+            latexicusVersion: VERSION,
+            installId: await settings.getSetting("_installId")
         }),
         headers: {
             "Content-Type": "application/json"
@@ -24,7 +26,17 @@ async function submitReport(currentLatex: string, output: string): Promise<boole
 
     if (!res.ok) return false;
 
-    return (await res.json()).ok;
+    const jason = await res.json();
+    if (!jason.ok) return false;
+
+    settings.addBugReport({
+        caseId: jason.id,
+        inputText: currentLatex,
+        outputText: output,
+        versionSubmitted: VERSION
+    });
+
+    return true;
 }
 
 if (isBrowser) {
@@ -39,9 +51,12 @@ if (isBrowser) {
     dismissNotifButton.onclick = _ => clearNotificationBox();
 
     (async () => {
-        if ((await browser.storage.sync.get("hide-error-prompt"))["hide-error-prompt"]) {
+        const settings = await Settings.getInstance();
+
+        if (await settings.getSetting("hide-error-prompt")) {
             return;
         }
+
         console.log("Creating report section");
         document.body.style = "position: relative";
         var reportSection: HTMLDivElement = document.createElement("div");
@@ -58,7 +73,7 @@ if (isBrowser) {
         reportSubmitButton?.addEventListener("click", async _ => {
             reportSubmitButton.innerText = await t("send_error_button_loading");
             reportSubmitButton.setAttribute("disabled", "true");
-            const status = await submitReport(
+            const status = await submitAndSaveReport(
                 document.body.dataset.latexicusInput!,
                 document.body.dataset.latexicusOutput!
             );
@@ -86,17 +101,15 @@ function initNotifBox(): HTMLDivElement {
     return notificationBoxNode;
 }
 
-export function addLatexicusIndicator() {
-    (async () => {
-        const greenDot = (await browser.storage.sync.get(["hide-green-dot"]))["hide-green-dot"];
-        if (greenDot) {
-            return;
-        }
-        const indicator: HTMLSpanElement = document.createElement("span");
-        indicator.style =
-            "position: fixed; top: 4px; left: 4px; z-index: 70; border-radius: 100%; width: 8px; height: 8px; background-color: #47DB32;";
-        document.body.appendChild(indicator);
-    })();
+export function addLatexicusIndicator(addDot: boolean) {
+    if (addDot) {
+        (async () => {
+            const indicator: HTMLSpanElement = document.createElement("span");
+            indicator.style =
+                "position: fixed; top: 4px; left: 4px; z-index: 70; border-radius: 100%; width: 8px; height: 8px; background-color: #47DB32;";
+            document.body.appendChild(indicator);
+        })();
+    }
 
     const abicusText = document.querySelectorAll<HTMLDivElement>(
         "#root > main > div:nth-child(2) > div > div"
@@ -184,14 +197,3 @@ function clearNotificationBox() {
 }
 
 export function showReportButton() {}
-
-// https://stackoverflow.com/questions/1349404/generate-a-string-of-random-characters
-function randomString(length: number): string {
-    var result = "";
-    var characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-    var charactersLength = characters.length;
-    for (var i = 0; i < length; i++) {
-        result += characters.charAt(Math.floor(Math.random() * charactersLength));
-    }
-    return result;
-}

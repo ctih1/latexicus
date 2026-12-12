@@ -28,9 +28,6 @@ export function needsMultiplication(
     currentOutput: string,
     tokenTree: FuckedToken[] = []
 ): boolean {
-    console.log(
-        `|${"----".repeat(tokenTree.length)}+ ${current.name || current.text}=${current.type} (prev: ${last?.name || last?.text}=${last?.type});${tokenTree.map(a => a.name || a.text).join("->")}`
-    );
     if (last === undefined) {
         console.debug("Last token not set, denying *");
         return false;
@@ -113,6 +110,10 @@ export async function convertToString(
         //     }
         // }
 
+        // claude regex since it got a bit out of hand
+        const inexplicitParensRegex =
+            /(\d+(?:\.\d+)?|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))(\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))/;
+
         if (
             previousToken &&
             funcsWithParenthesis.includes(previousToken.name || "") &&
@@ -124,6 +125,11 @@ export async function convertToString(
 
         if (token.text?.includes("!") && !options.allowBSectionTools) {
             showNotification(await t("b_tools_warning", { token: "!" }), 15000, "error");
+        }
+
+        if (inexplicitParensRegex.test(token.text!)) {
+            const result = inexplicitParensRegex.exec(token.text!)!;
+            token.text = result[1] + "*" + result[2];
         }
 
         if (token.text?.includes("!") && options.allowBSectionTools) {
@@ -158,8 +164,8 @@ export async function convertToString(
 
             try {
                 var value: number = Parser.evaluate(innerValue);
-            } catch(error) {
-                throw new Error(await t("error_parser", {"error": error as string}));
+            } catch (error) {
+                throw new Error(await t("error_parser", { error: error as string }));
             }
             console.log(`value: ${value}`);
             if (value === 0) {
@@ -291,11 +297,11 @@ export function stripLetters(parsed: string): string {
     const stripRegex = /([0-9]+)(?!pi|e|.*(sin|cos|tan)|log|ln)([A-Za-z]+)/;
     let result = parsed;
     let parsedRegexPart = stripRegex.exec(parsed);
-    while(parsedRegexPart) {
-        if(!parsedRegexPart[1]) continue;
+    while (parsedRegexPart) {
+        if (!parsedRegexPart[1]) continue;
         console.log(parsedRegexPart);
         const shit = parsedRegexPart[1];
-        if(shit === "pi" || shit === "e") {
+        if (shit === "pi" || shit === "e") {
             break;
         }
         result = result.replace(parsedRegexPart[0], shit);
@@ -306,46 +312,44 @@ export function stripLetters(parsed: string): string {
 }
 
 export async function parseEntireCalculation(calc: string, options: Options = {}): Promise<string> {
-    if(options.stripLetters) {
+    if (options.stripLetters) {
         options.stripLetters = false;
         const result = await parseEntireCalculation(calc, options);
         return await stripLetters(result);
     }
     let lastToken: FuckedToken | undefined = undefined;
     let output = "";
-    
+
     // gpt made regex
     const exponentParensRegex = /(.*)\^\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)/;
-    while(exponentParensRegex.test(calc)) {
+    while (exponentParensRegex.test(calc)) {
         const result = exponentParensRegex.exec(calc)!;
-        calc = `${result[1]}^(${result[2]})${result[3]??""}`
+        calc = `${result[1]}^(${result[2]})${result[3] ?? ""}`;
         console.log(calc);
     }
 
+    const tokens = latexParser.parse(
+        calc
+            .replaceAll("{,}", ".")
+            .replaceAll("°", "")
+            .replaceAll("\\left", "")
+            .replaceAll("\\right", "")
+            .replaceAll("\\pi", "pi")
+            .replaceAll("\\Pi", "Pi")
+            .replaceAll("Pi", "\\Pi")
+            .replaceAll("pi", "\\pi")
+            .replaceAll(" ", "")
+    );
 
-    const tokens = latexParser
-        .parse(
-            calc
-                .replaceAll("{,}", ".")
-                .replaceAll("°", "")
-                .replaceAll("\\left", "")
-                .replaceAll("\\right", "")
-                .replaceAll("\\pi", "pi")
-                .replaceAll("\\Pi", "Pi")
-                .replaceAll("Pi", "\\Pi")
-                .replaceAll("pi", "\\pi")
-                .replaceAll(" ", "")
-        );
-
-
-    if(!tokens.value) {
+    if (!tokens.value) {
         console.log(calc);
         console.log(tokens);
         return new Promise(c => c(""));
     }
-    
-    for (const token of tokens
-        .value!.flat(Infinity)) {
+
+    console.log(tokens.value!.flat(Infinity));
+
+    for (const token of tokens.value!.flat(Infinity)) {
         const [val, parsedToken] = await convertToString(
             token as FuckedToken,
             lastToken,

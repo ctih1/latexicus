@@ -9,15 +9,15 @@ data["version"] = ver
 with open("package.json", "w", encoding="UTF-8") as f:
     json.dump(data, f, indent=2)
 
-with open("src/ui.ts", "r", encoding="UTF-8") as f:
+with open("src/settingsStore.ts", "r", encoding="UTF-8") as f:
     lines = f.readlines()
     targe_idx = 0
     for i, line in enumerate(lines):
-        if line.startswith("const VERSION"):
+        if line.startswith("export const VERSION"):
             targe_idx = i
             break
 
-    lines[targe_idx] = f'const VERSION="{ver}";\n'
+    lines[targe_idx] = f'export const VERSION="{ver}";\n'
 
 with open("src/ui.ts", "w", encoding="UTF-8") as f:
     f.writelines(lines)

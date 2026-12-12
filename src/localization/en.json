@@ -39,5 +39,7 @@
     "valentines_notif": "Happy valentines day! I LOVE YOU <3",
     "hide_loaded_h": "Hide 'loaded' notification",
     "hide_loaded_d": "Hides the notification that says Latexicus has been loaded.",
-    "error_parser": "Calculation error: {error}"
+    "error_parser": "Calculation error: {error}",
+    "vote_feature_h": "Vote for the next feature",
+    "vote_feature_d": "Allows you to vote for what you want Latexicus to have next"
 }

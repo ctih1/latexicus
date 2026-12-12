@@ -2,48 +2,40 @@ import { parseEntireCalculation } from "./converter";
 import { addLatexicusIndicator, showNotification } from "./ui";
 
 import { t } from "./localization";
+import Settings from "./settingsStore";
 
 if (window) {
     (async () => {
-        const settings = await browser.storage.sync.get([
-            "hide-loaded"
-        ]);
-        if(!settings["hide-loaded"]) {
+        const settings = await Settings.getInstance();
+
+        if (!settings.getSetting("hide-loaded")) {
             showNotification(await t("notification_loaded"), 3000);
         }
-        addLatexicusIndicator();
+        addLatexicusIndicator(await settings.getSetting("hide-green-dot"));
+
         addEventListener("paste", async e => {
             if (!e.clipboardData) {
                 return;
             }
 
             let text = e.clipboardData.getData("text").replaceAll(" ", "");
+            document.body.dataset.latexicusInput = text || "";
 
             try {
                 const date = new Date();
-                if(date.getDate() === 14 && (date.getMonth()+1)===2) {
+                if (date.getDate() === 14 && date.getMonth() + 1 === 2) {
                     showNotification(await t("valentines_notif"), 2000);
                 }
                 document.getElementById("report-section")!.style.display = "none";
 
                 e.preventDefault();
 
-                const settings = await browser.storage.sync.get([
-                    "always-convert",
-                    "b-tools",
-                    "remove-characters",
-                    "equals-strategy"
-                ]);
-                if (!text.includes("\\") && !settings["always-convert"]) {
+                if (!text.includes("\\") && !(await settings.getSetting("always-convert"))) {
                     document.execCommand("insertText", false, text);
                     return;
                 }
 
-                const shouldRemoveCharacters: boolean | undefined = settings["remove-characters"] as
-                    | boolean
-                    | undefined;
-
-                const equalsSplitStrat = settings["equals-strategy"] as string | undefined;
+                const equalsSplitStrat = await settings.getSetting("equals-strategy");
 
                 if (text.includes("=")) {
                     const parts = text.split("=", 2);
@@ -52,12 +44,12 @@ if (window) {
                         text = parts[0];
                     }
                     if (equalsSplitStrat === "right") {
-                        text = parts[parts.length-1];
+                        text = parts[parts.length - 1];
                     }
                     if (equalsSplitStrat === "longer") {
                         let targetPart = parts[0];
-                        for(const part of parts) {
-                            if(part.length > targetPart.length) {
+                        for (const part of parts) {
+                            if (part.length > targetPart.length) {
                                 targetPart = part;
                             }
                         }
@@ -66,8 +58,8 @@ if (window) {
                 }
 
                 const convertedText = await parseEntireCalculation(text, {
-                    stripLetters: shouldRemoveCharacters || false,
-                    allowBSectionTools: (settings["b-tools"] as boolean | undefined) || false
+                    stripLetters: await settings.getSetting("remove-characters"),
+                    allowBSectionTools: await settings.getSetting("b-tools")
                 });
                 const mathInput = document.getElementsByTagName("input")[0];
                 mathInput.focus();
@@ -86,12 +78,11 @@ if (window) {
                 } else {
                     showNotification(await t("notification_converted"), 4000);
                 }
-            }
-            catch(exception) {
+            } catch (exception) {
+                document.body.dataset.latexicusOutput = exception as string;
                 console.log("Handling exception!!");
                 showNotification(exception as string, 15000, "error");
-                document.body.dataset.latexicusInput = text || "";
-                document.body.dataset.latexicusOutput = exception as string;
+
                 setTimeout(() => {
                     document.getElementById("report-section")!.style.display = "flex";
                 }, 250);

@@ -1,5 +1,6 @@
 import en from "./localization/en.json";
 import fi from "./localization/fi.json";
+import Settings from "./settingsStore";
 
 try {
     window;
@@ -13,16 +14,18 @@ const LOCALES: { [key: string]: Map<string, string> } = {
     fi: new Map(Object.entries(fi))
 };
 
+async function getLocale() {
+    if (isBrowser) return "en";
+    const settings = await Settings.getInstance();
+    return settings.getSetting("lang-select");
+}
+
 export async function t(
     key: string,
     vars: { [key: string]: string } = {},
     language: string | undefined = undefined
 ): Promise<string> {
-    const lang: string =
-        language ||
-        (isBrowser
-            ? ((await browser.storage.sync.get("lang-select"))["lang-select"] as string)
-            : "en");
+    const lang: string = language || (await getLocale());
 
     const languageKeys = LOCALES[lang || "en"];
 
@@ -36,9 +39,7 @@ export async function t(
 }
 
 export async function localizeAll() {
-    const lang: string = isBrowser
-        ? ((await browser.storage.sync.get("lang-select"))["lang-select"] as string)
-        : "en";
+    const lang: string = await getLocale();
 
     const languageKeys = LOCALES[lang || "en"];
 

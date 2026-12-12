@@ -1,0 +1,108 @@
+export const VERSION = "0.3.2";
+
+export interface BugReport {
+    inputText: string;
+    outputText: string;
+    caseId: string;
+    versionSubmitted: string;
+}
+
+export interface InternalSettings {
+    _latestAckVersion: string | undefined;
+    _installId: string | undefined;
+    _bugReports: BugReport[];
+}
+
+export interface SettingsTypes extends InternalSettings {
+    "remove-characters": boolean;
+    "hide-green-dot": boolean;
+    "hide-loaded": boolean;
+    "equals-strategy": "left" | "right" | "longer";
+    "lang-select": "fi" | "en";
+    "hide-error-prompt": boolean;
+    "always-convert": boolean;
+    "b-tools": boolean;
+}
+
+export const DefaultValues: SettingsTypes = {
+    "remove-characters": false,
+    "always-convert": false,
+    "b-tools": false,
+    "hide-error-prompt": false,
+    "hide-green-dot": false,
+    "hide-loaded": false,
+    "equals-strategy": "longer",
+    "lang-select": "fi",
+    "_installId": undefined,
+    "_latestAckVersion": undefined,
+    "_bugReports": []
+};
+
+export default class Settings {
+    private static instance: Settings;
+
+    private async initSettings() {
+        if (!(await this.getSetting("_installId"))) {
+            this.setSetting("_installId", randomString(8));
+        }
+
+        await this.populateWithDefaults();
+    }
+
+    private async populateWithDefaults() {
+        const settingsInBrowser = await browser.storage.sync.get(null);
+
+        for (const _key of Object.keys(DefaultValues)) {
+            const key = _key as keyof SettingsTypes;
+
+            if (settingsInBrowser[key] === undefined) {
+                this.setSetting(key, DefaultValues[key]);
+            }
+        }
+    }
+
+    public static async getInstance(): Promise<Settings> {
+        if (!Settings.instance) {
+            Settings.instance = new Settings();
+        }
+
+        await Settings.instance.initSettings();
+
+        return Settings.instance;
+    }
+
+    public async getAllSettings(): Promise<SettingsTypes> {
+        return (await browser.storage.sync.get(null)) as SettingsTypes;
+    }
+
+    public async setSetting<K extends keyof SettingsTypes, V extends SettingsTypes[K]>(
+        key: K,
+        value: V
+    ): Promise<boolean | void> {
+        const object: any = {};
+        object[key] = value;
+
+        return await browser.storage.sync.set(object);
+    }
+
+    public async addBugReport(report: BugReport) {
+        const reports = await this.getSetting("_bugReports");
+        reports.push(report);
+        await this.setSetting("_bugReports", reports);
+    }
+
+    public async getSetting<K extends keyof SettingsTypes>(key: K): Promise<SettingsTypes[K]> {
+        const value = await browser.storage.sync.get(key);
+        return (value[key] as SettingsTypes[K]) || DefaultValues[key];
+    }
+}
+
+// https://stackoverflow.com/questions/1349404/generate-a-string-of-random-characters
+export function randomString(length: number): string {
+    let result = "";
+    let characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    for (var i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * characters.length));
+    }
+    return result;
+}
