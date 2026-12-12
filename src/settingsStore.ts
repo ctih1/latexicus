@@ -1,4 +1,6 @@
-export const VERSION="0.3.5";
+import { logg } from "./loggy";
+
+export const VERSION = "0.3.5";
 
 export interface BugReport {
     inputText: string;
@@ -43,6 +45,7 @@ export default class Settings {
 
     private async initSettings() {
         if (!(await this.getSetting("_installId"))) {
+            logg("info", "Setting random install id");
             this.setSetting("_installId", randomString(8));
         }
 
@@ -50,12 +53,15 @@ export default class Settings {
     }
 
     private async populateWithDefaults() {
+        logg("info", "Checking for missing settings...");
         const settingsInBrowser = await browser.storage.sync.get(null);
 
         for (const _key of Object.keys(DefaultValues)) {
             const key = _key as keyof SettingsTypes;
 
-            if (settingsInBrowser[key] === undefined) {
+            if (settingsInBrowser[key] === undefined && DefaultValues[key] !== undefined) {
+                logg("info", `Found missing setting ${key}`);
+
                 this.setSetting(key, DefaultValues[key]);
             }
         }
@@ -79,6 +85,7 @@ export default class Settings {
         key: K,
         value: V
     ): Promise<boolean | void> {
+        logg("info", `Setting setting: ${key}->${value}`);
         const object: any = {};
         object[key] = value;
 
@@ -86,6 +93,7 @@ export default class Settings {
     }
 
     public async addBugReport(report: BugReport) {
+        logg("info", `Adding bug report to settings...`);
         const reports = await this.getSetting("_bugReports");
         reports.push(report);
         await this.setSetting("_bugReports", reports);

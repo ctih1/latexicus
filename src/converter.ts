@@ -30,75 +30,75 @@ export function needsMultiplication(
     tokenTree: FuckedToken[] = []
 ): boolean {
     if (last === undefined) {
-        logg("info", "Deny: no last token");
+        logg("verbose", "Deny: no last token");
         return false;
     }
     if (currentOutput.trimEnd().endsWith("*") || currentOutput.trimEnd().endsWith("(")) {
-        logg("info", "Deny: endswith * or (");
+        logg("verbose", "Deny: endswith * or (");
         console.debug("Current output already has * or ends with (");
         return false;
     }
     if (/^(\+|\-|\*|\/)/.test(current.text || "")) {
-        logg("info", "Deny: regex for +-*/ start");
+        logg("verbose", "Deny: regex for +-*/ start");
         return false;
     }
 
     const targetCurrentText = current.name || current.text!;
     const targetPrevText = last.name || last.text!;
     if (targetCurrentText === ")" || targetCurrentText === "(") {
-        logg("info", "Deny: Current is ) or (");
+        logg("verbose", "Deny: Current is ) or (");
         return false;
     }
     if (
         (targetCurrentText.startsWith("(") || targetCurrentText.endsWith(")")) &&
         funcsWithParenthesis.includes(last.name || "")
     ) {
-        logg("info", "Deny: Crrent target ends- or startswith () and last was func w parens");
+        logg("verbose", "Deny: Crrent target ends- or startswith () and last was func w parens");
         return false;
     }
     if (last.name === "sqrt") {
-        logg("info", "Deny: last=sqrt");
+        logg("verbose", "Deny: last=sqrt");
         return false;
     }
     if (targetPrevText.endsWith("(")) {
-        logg("info", "Deny: previous endswith (");
+        logg("verbose", "Deny: previous endswith (");
         return false;
     }
 
     if (last.name === "frac" && tokenTree.at(-1)?.name === "frac") {
-        logg("info", "Deny: last=frac & latest frac (is inside fraction)");
+        logg("verbose", "Deny: last=frac & latest frac (is inside fraction)");
         return false;
     }
 
     if (last.type === "TeXRaw") {
         if (last.text!.endsWith("+") || last.text!.endsWith("-") || last.text!.endsWith("^")) {
-            logg("info", "Deny: last TeXRaw & (lastText+ | lastText- | lastText^)");
+            logg("verbose", "Deny: last TeXRaw & (lastText+ | lastText- | lastText^)");
             return false;
         }
 
         if (current.type === "TeXComm" || !!Number(last.text)) {
-            logg("info", "Allow: last TeXRaw & now TeXComm | last number");
+            logg("verbose", "Allow: last TeXRaw & now TeXComm | last number");
             return true;
         }
     } else if (last.type === "TeXComm") {
         if (last.name === "cdot") {
-            logg("info", "Deny: last cdot");
+            logg("verbose", "Deny: last cdot");
             return false;
         }
         if (current.type === "TeXComm") {
             if (funcsWithParenthesis.includes(last.name!)) {
-                logg("info", "Deny: is in funcs w parenthesis");
+                logg("verbose", "Deny: is in funcs w parenthesis");
                 return false;
             }
             if (tokenTree.at(-1)?.name === "sqrt") {
-                logg("info", "Deny: Latest token sqrt");
+                logg("verbose", "Deny: Latest token sqrt");
                 return false;
             }
             if (last.name === "frac" && current.name === "frac") {
-                logg("info", "Deny: now & last is `frac`");
+                logg("verbose", "Deny: now & last is `frac`");
                 return false;
             }
-            logg("info", "Allow: last=TeXComm & current=TeXComm");
+            logg("verbose", "Allow: last=TeXComm & current=TeXComm");
             return true;
         } else {
             return true;
@@ -284,7 +284,7 @@ export async function convertToString(
                     new Notification(
                         await t("b_tools_warning", { token: "binom" }),
                         15000,
-                        "error"
+                        "warn"
                     ).show();
                     break;
                 }

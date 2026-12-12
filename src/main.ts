@@ -10,7 +10,6 @@ if (window) {
     (async () => {
         const settings = await Settings.getInstance();
 
-        new Notification("Moro moro", 10000).show();
         if (!settings.getSetting("hide-loaded")) {
             new Notification(await t("notification_loaded"), 3000).show();
         }

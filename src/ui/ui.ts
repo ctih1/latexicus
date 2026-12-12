@@ -1,4 +1,5 @@
 import { t } from "../localization";
+import { logg } from "../loggy";
 import Settings, { randomString, VERSION } from "../settingsStore";
 import { Notification } from "./notifications";
 
@@ -12,6 +13,8 @@ try {
 async function submitAndSaveReport(currentLatex: string, output: string): Promise<boolean> {
     const settings = await Settings.getInstance();
 
+    logg("fetch", "Sending report...");
+
     const res = await fetch("https://ctih1.fi/api/latexicus", {
         method: "POST",
         body: JSON.stringify({
@@ -24,6 +27,8 @@ async function submitAndSaveReport(currentLatex: string, output: string): Promis
             "Content-Type": "application/json"
         }
     });
+
+    logg("fetch", `Report finished: ${res.status}`);
 
     if (!res.ok) return false;
 
@@ -48,7 +53,7 @@ if (isBrowser) {
             return;
         }
 
-        console.log("Creating report section");
+        logg("info", "Creating report section");
         document.body.style = "position: relative";
         var reportSection: HTMLDivElement = document.createElement("div");
         reportSection.id = "report-section";

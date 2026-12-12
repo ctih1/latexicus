@@ -24,12 +24,12 @@ class NotificationBox {
         this.notificationBox = document.createElement("div");
         this.notificationBox.id = "notif-box";
         this.notificationBox.style =
-            "position: fixed;top: 0px; right: 0px; z-index: 69; padding: 4px; max-width: 480px;";
-        this.notificationBox.className = "rounded-sm bg-white";
+            "position: fixed; top: 0px; right: 0px; z-index: 69; padding: 4px; max-width: 480px; border-bottom-left-radius: 12px; filter: drop-shadow(0 0 0.75rem #00000050);";
+        this.notificationBox.className = "bg-white";
         window.document.body.appendChild(this.notificationBox);
 
         this.notificationClear = document.createElement("button");
-        this.notificationClear.style = "width: 100%; margin-top: 12px";
+        this.notificationClear.style = "width: 100%; margin-bottom: 12px";
         this.notificationClear.className =
             "key rounded-sm border border-blue text-xl transition-all duration-75 scale-100 active:scale-97 bg-red text-white border-none";
         this.notificationClear.onclick = _ => this.clear();
@@ -48,7 +48,7 @@ class NotificationBox {
     }
 
     public updateButtonVisibility() {
-        console.log(this.notifications);
+        logg("verbose", "Updating button visibility");
         if (this.notifications.length >= 1) {
             this.notificationClear.style.display = "block";
         } else {
@@ -57,25 +57,35 @@ class NotificationBox {
     }
 
     public addNotification(notification: HTMLElement, timeoutMs: number) {
+        logg(
+            "info",
+            `Adding new notification: ${notification.id} (${notification.innerText}), exp. ${timeoutMs}ms`
+        );
         const timeout = setTimeout(() => {
+            logg("info", `Notification ${notification.id} expired`);
             this.notifications = this.notifications.filter(el => el[0].id !== notification.id);
             notification.remove();
             this.updateButtonVisibility();
         }, timeoutMs) as unknown as number;
 
         this.notifications.push([notification, timeout]);
-        this.notificationBox.prepend(notification);
+        this.notificationBox.append(notification);
 
         this.updateButtonVisibility();
     }
 
     public removeNotification(id: string) {
-        const [element, timeout] = this.notifications.filter(el => el[0].id === id)[0];
+        logg("info", `Removing notification: ${id}`);
+
+        const [element, timeout] = this.notifications.filter(
+            el => el[0].id === `notification-${id}`
+        )[0];
         element.remove();
         clearTimeout(timeout);
     }
 
     public clear() {
+        logg("info", "Clearing notifications");
         for (const notification of this.notifications) {
             console.log(notification);
             notification[0].remove();
@@ -109,13 +119,18 @@ export class Notification {
         const logElement: HTMLParagraphElement = document.createElement("p");
         logElement.className = "text-xl";
         logElement.classList.add("notification-element");
+        logElement.style = "max-with: 90ch";
         const notifId: string = randomString(8);
 
         logElement.innerText = this.text;
 
         if (this.type === "error") {
-            logElement.innerText = "⚠︎:" + this.text;
+            logElement.innerText = "❌:" + this.text;
             logElement.style.color = "#fc2828";
+        }
+        if (this.type === "warn") {
+            logElement.innerText = "⚠︎:" + this.text;
+            logElement.style.color = "#e9a920";
         }
 
         logElement.id = `notification-${notifId}`;
@@ -128,10 +143,6 @@ export class Notification {
     }
 
     public destroy(): void {
-        try {
-            document.getElementById(`notification-${this.id}`)!.remove();
-        } catch (err) {
-            console.warn("Failed to delete notification");
-        }
+        NotificationBox.getInstance().removeNotification(this.id);
     }
 }
