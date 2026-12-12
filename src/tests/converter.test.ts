@@ -170,6 +170,7 @@ test("test stripping letters", async () => {
 
 test("logarithms", async () => {
     expect(await parseEntireCalculation("\\log 20")).toBe("log(20)");
+    expect(await parseEntireCalculation("\\lg 20")).toBe("lg(20)");
     expect(await parseEntireCalculation("\\ln 20")).toBe("ln(20)");
 });
 

@@ -41,5 +41,6 @@
     "hide_loaded_d": "Hides the notification that says Latexicus has been loaded.",
     "error_parser": "Calculation error: {error}",
     "vote_feature_h": "Vote for the next feature",
-    "vote_feature_d": "Allows you to vote for what you want Latexicus to have next."
+    "vote_feature_d": "Allows you to vote for what you want Latexicus to have next.",
+    "arbit_log_warn": "Latexicus does not support logarithms other than lg and ln yet."
 }

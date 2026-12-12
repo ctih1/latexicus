@@ -1,6 +1,6 @@
 import { logg } from "./loggy";
 
-export const VERSION = "0.3.5";
+export const VERSION="0.3.6";
 
 export interface BugReport {
     inputText: string;

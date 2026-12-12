@@ -9,7 +9,7 @@ interface FuckedArg {
     latex: { text?: string; latex?: string; arguments?: FuckedArg[]; type: string }[];
 }
 
-const funcsWithParenthesis = ["sin", "cos", "tan", "arcsin", "arccos", "arctan", "log", "ln"];
+const funcsWithParenthesis = ["sin", "cos", "tan", "arcsin", "arccos", "arctan", "log", "ln", "lg"];
 
 export interface Options {
     stripLetters?: boolean;
@@ -274,6 +274,7 @@ export async function convertToString(
             case "arccos":
             case "arctan":
             case "log":
+            case "lg":
             case "ln": {
                 output += token.name;
                 break;
@@ -317,7 +318,7 @@ export async function convertToString(
 }
 
 export function stripLetters(parsed: string): string {
-    const stripRegex = /([0-9]+)(?!pi|e|.*(sin|cos|tan)|log|ln)([A-Za-z]+)/;
+    const stripRegex = /([0-9]+)(?!pi|e|.*(sin|cos|tan)|log|ln|lg)([A-Za-z]+)/;
     let result = parsed;
     let parsedRegexPart = stripRegex.exec(parsed);
     let iters = 0;
@@ -372,7 +373,7 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
         throw new Error("No token value");
     }
 
-    logg("info", `Flattened tokens: ${tokens.value!.flat(Infinity)}`);
+    logg("info", `Flattened tokens: ${JSON.stringify(tokens.value!.flat(Infinity))}`);
 
     for (const token of tokens.value!.flat(Infinity)) {
         const [val, parsedToken] = await convertToString(

@@ -75,6 +75,10 @@ if (window) {
                     document.getElementById("report-section")!.style.display = "flex";
                 }, 250);
 
+                if (/\\log\s?_[0-9]*/.test(text)) {
+                    new Notification(await t("arbit_log_warn"), 9000, "warn").show();
+                }
+
                 if (/(sin|cos|tan)[0-9]+/.test(text) && false) {
                     new Notification(await t("notification_sincos_error"), 15000, "error").show();
                 } else {
