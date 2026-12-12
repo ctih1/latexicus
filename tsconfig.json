@@ -7,6 +7,6 @@
       "lib": ["dom", "ES2022", "ES5"],
       "types": ["chrome"],
       "sourceMap": true,
-      "rootDir": "src",
+      "rootDir": "src"
   }
 }

@@ -11,12 +11,14 @@
     "build:latexicus": "webpack --config webpack.config.latexicus.js",
     "build:popup": "webpack --config webpack.config.popup.js",
     "build": "webpack --config webpack.config.latexicus.js && webpack --config webpack.config.popup.js",
-    "package": "tar -a -c -f latexicus.zip dist assets manifest.json"
+    "package": "web-ext build --overwrite-dest --ignore-files LICENSE package.json package-lock.json README.md tsconfig.json update_version.py webpack.config.*.js src/",
+    "publish:mozilla": "web-ext sign --channel=listed"
   },
   "dependencies": {
     "@types/chrome": "^0.3.7",
     "expr-eval": "^2.0.2",
-    "latex-parser": "^0.6.2"
+    "latex-parser": "^0.6.2",
+    "web-ext": "^10.10.0"
   },
   "devDependencies": {
     "@babel/preset-env": "^8.0.7",
