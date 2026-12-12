@@ -132,8 +132,13 @@ jobs:
               env:
                   GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
+            - name: Extract extension
+              run: |
+                  mkdir mozilla
+                  unzip artifacts/latexicus-*.zip -d mozilla
+
             - name: Publish on Mozilla
-              run: npm run publish:mozilla
+              run: npm run publish:mozilla -- --source-dir mozilla
               env:
                   WEB_EXT_API_KEY: ${{secrets.WEB_EXT_API_KEY}}
                   WEB_EXT_API_SECRET: ${{secrets.WEB_EXT_API_SECRET}}
