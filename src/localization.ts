@@ -14,8 +14,8 @@ const LOCALES: { [key: string]: Map<string, string> } = {
     fi: new Map(Object.entries(fi))
 };
 
-async function getLocale() {
-    if (isBrowser) return "en";
+async function getLocale(): Promise<string> {
+    if (!isBrowser) return "en";
     const settings = await Settings.getInstance();
     return settings.getSetting("lang-select");
 }
