@@ -5,7 +5,7 @@
     "remove_char_settings_h": "Remove characters",
     "remove_char_settings_d": "Strips certain characters from parts of equations.<br>Example: 5kmh*8h -> 5*8",
     "green_dot_settings_h": "Hide the green dot in the top left corner",
-    "green_dot_settings_d": "Hides the little green dot in the top left corner letting you know that Latexicus loaded successfully",
+    "green_dot_settings_d": "Hides the little green dot in the top left corner letting you know that Latexicus loaded successfully.",
     "equals_remove_settings_h": "Equals removal strategy",
     "equals_remove_settings_d": "Changes how the program handles the equals (=) sign in statements.",
     "equals_remove_settings_opt_r": "Right side as input",
@@ -34,12 +34,12 @@
     "always_convert_h": "Always convert",
     "always_convert_d": "Always tries to convert calculations, even if Latexicus doesn't detect any LaTeX.",
     "allow_b_tools_settings_h": "Allow the use of B-section tools",
-    "allow_b_tools_settings_d": "Enables the use of binomials and factorials (e.g. 5! = 5*4*3*2*1)",
+    "allow_b_tools_settings_d": "Enables the use of binomials and factorials (e.g. 5! = 5*4*3*2*1).",
     "b_tools_warning": "Enable the use of B-section tools in the settings to unlock \"{token}\"",
     "valentines_notif": "Happy valentines day! I LOVE YOU <3",
     "hide_loaded_h": "Hide 'loaded' notification",
     "hide_loaded_d": "Hides the notification that says Latexicus has been loaded.",
     "error_parser": "Calculation error: {error}",
     "vote_feature_h": "Vote for the next feature",
-    "vote_feature_d": "Allows you to vote for what you want Latexicus to have next"
+    "vote_feature_d": "Allows you to vote for what you want Latexicus to have next."
 }

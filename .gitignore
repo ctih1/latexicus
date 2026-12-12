@@ -5,3 +5,4 @@ dist/content-bundle.js
 dist/popup-bundle.js
 .env
 .amo-upload-uuid
+web-ext-artifacts
