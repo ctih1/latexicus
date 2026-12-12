@@ -19,7 +19,7 @@ with open("src/settingsStore.ts", "r", encoding="UTF-8") as f:
 
     lines[targe_idx] = f'export const VERSION="{ver}";\n'
 
-with open("src/ui.ts", "w", encoding="UTF-8") as f:
+with open("src/settingsStore.ts", "w", encoding="UTF-8") as f:
     f.writelines(lines)
 
 with open("manifest.json", "r", encoding="UTF-8") as f:
