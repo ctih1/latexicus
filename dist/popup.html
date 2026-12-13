@@ -33,7 +33,7 @@
 
     <hr>
     <h3 id="settings_header"></h3>
-    <div class="settings">
+    <div class="settings card">
         <div>
             <label for="remove-characters"><h4 id="remove_char_settings_h"></h4><span id="remove_char_settings_d"></span></label>
             <input id="remove-characters" type="checkbox">
@@ -82,27 +82,35 @@
     <hr>
 
     <h3 id="submit_feedback"></h3>
-    <p id="support_email"></p>
+
+    <div class="card">
+        <p id="support_email"></p>
+        <p id="feedback_hint"></p>
+    </div>
 
     <hr id="privacy-scren-anchor">
 
     <div id="privacy-screen">
         <h3 id="privacy_header"></h3>
-        <iframe style="width: 100%" src="privacy.html"></iframe>
+        <div class="card">
+            <iframe style="width: 100%; border: none; background-color: white; border-radius: 8px;" src="privacy.html"></iframe>
 
-        <h4 id="non_auto_bug_report_h" style="margin-bottom: 0px;"></h4>
-        <span id="non_auto_bug_report_d"></span>
-        <button id="privacy_accept"></button>
-        <button id="privacy_decline"></button>
+            <h4 id="non_auto_bug_report_h" style="margin-bottom: 0px;"></h4>
+            <span id="non_auto_bug_report_d"></span>
+            <button style="border-radius: 24px;" id="privacy_accept"></button>
+            <button id="privacy_decline"></button>
+        </div>
     </div>
 
     <h4 style="margin-bottom: 4px;" id="misc_header"></h4>
-    <p><span id="install_id_h"></span><span id="install_id_value"></span></p>
-    <p><span id="saved_bug_reports_h"></span><span id="saved_bug_reports_value"></span></p>
+    <div class="card">
+        <p><span id="install_id_h"></span> <b><span id="install_id_value"></span></b></p>
+        <p><span id="saved_bug_reports_h"></span> <b><span id="saved_bug_reports_value"></span></b></p>
+    </div>
 
     <hr>
     <h4 id="special_thanks" style="margin-bottom: 0px;"></h4>
-    <ul >
+    <ul>
         <li><a href="https://github.com/escherpad/latex-parser">escherpad's latex-parser</a></li>
         <li><a href="https://github.com/silentmatt/expr-eval">silentmatt's expr-eval</a></li>
     </ul>

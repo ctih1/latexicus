@@ -52,5 +52,6 @@
     "privacy_decline": "Decline",
     "misc_header": "Miscellaneous",
     "install_id_h": "Installation ID:",
-    "saved_bug_reports_h": "Saved bug reports (local):"
+    "saved_bug_reports_h": "Saved bug reports (local):",
+    "feedback_hint": "You can submit bug reports easily with the help of the built-in pseudoanonymous bug reporter."
 }

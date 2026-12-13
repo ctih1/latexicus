@@ -52,5 +52,6 @@
     "privacy_decline": "Kieltäydy",
     "misc_header": "Muut",
     "install_id_h": "Asennuksen tunnus:",
-    "saved_bug_reports_h": "Tallennetut bugireportit (laitteella):"
+    "saved_bug_reports_h": "Tallennetut bugireportit (laitteella):",
+    "feedback_hint": "Voit lähettää bugireportteja helposti käyttämällä sisäänrakennettua pseudoanonyymistä bugireportteria."
 }
