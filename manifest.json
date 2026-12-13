@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "Latexicus",
     "description": "Adds functionality to allow directly pasting Latex into Abicus",
-    "version": "0.4.1",
+    "version": "0.4.2",
     "permissions": [
         "storage"
     ],
@@ -17,6 +17,9 @@
         }
     ],
     "background": {
+        "scripts": [
+            "dist/background.js"
+        ],
         "service_worker": "dist/background.js"
     },
     "action": {
