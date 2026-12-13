@@ -133,7 +133,6 @@ test("simple factorial", async () => {
 });
 
 test("advanced factorial", async () => {
-    // expect(await parseEntireCalculation("(5-2)!")).toBe("(5-2)!");
     expect(await parseEntireCalculation("(5-2)!", { allowBSectionTools: true })).toBe("(3*2*1)");
     expect(await parseEntireCalculation("(8-2)!", { allowBSectionTools: true })).toBe(
         "(6*5*4*3*2*1)"
@@ -255,4 +254,13 @@ test("non-explicit multiplication", async () => {
     expect(
         await parseEntireCalculation("\\frac{25000\\left(1-1{,}015^{35}\\right)}{1-1{,}015}")
     ).toBe("((25000*(1-1.015^(35)))/(1-1.015))");
+});
+
+test("logarithms", async () => {
+    expect(await parseEntireCalculation("\\log_{15}50625")).toBe("(log(50625)/log(15))");
+    expect(await parseEntireCalculation("\\log_2256")).toBe("(log(256)/log(2))");
+    expect(await parseEntireCalculation("8\\log_2256")).toBe("8*(log(256)/log(2))");
+    expect(await parseEntireCalculation("\\log _2\\left(10000000\\right)")).toBe(
+        "(log(10000000)/log(2))"
+    );
 });

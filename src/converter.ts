@@ -346,6 +346,8 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
     let lastToken: FuckedToken | undefined = undefined;
     let output = "";
 
+    calc = calc.replaceAll("\\left", "").replaceAll("\\right", "").replaceAll(" ", "");
+
     // gpt made regex
     const exponentParensRegex = /(.*)\^\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)/;
     while (exponentParensRegex.test(calc)) {
@@ -355,12 +357,18 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
         logg("info", `Rewrote power: ${oldCalc}->${calc}`);
     }
 
+    const logartihmRegex = /(.*)\\log_(\{[0-9]+\}|[0-9]{1,1})([0-9]+|\([0-9]+\))(.*)/;
+    while (logartihmRegex.test(calc)) {
+        const result = logartihmRegex.exec(calc)!;
+        const oldCalc = calc;
+        calc = `${result[1]}\\frac{\\log(${result[3].replaceAll("(", "").replaceAll(")", "")})}{\\log(${result[2]})}${result[4] ?? ""}`;
+        logg("info", `Rewrote logarithm: ${oldCalc}->${calc}`);
+    }
+
     const tokens = latexParser.parse(
         calc
             .replaceAll("{,}", ".")
             .replaceAll("°", "")
-            .replaceAll("\\left", "")
-            .replaceAll("\\right", "")
             .replaceAll("\\pi", "pi")
             .replaceAll("\\Pi", "Pi")
             .replaceAll("Pi", "\\Pi")
@@ -372,8 +380,6 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
         logg("error", `No token value: ${JSON.stringify(calc)}\n${JSON.stringify(tokens)}`);
         throw new Error("No token value");
     }
-
-    logg("info", `Flattened tokens: ${JSON.stringify(tokens.value!.flat(Infinity))}`);
 
     for (const token of tokens.value!.flat(Infinity)) {
         const [val, parsedToken] = await convertToString(
