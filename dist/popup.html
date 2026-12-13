@@ -4,11 +4,16 @@
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width" />
+    <link href="styles.css" rel="stylesheet" />
 </head>
 
 <body style="min-width:350px">
     <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h1>Latexicus</h1>
+        <span style="display: flex; column-gap: 8px; align-items: center;">
+            <img draggable="false" width="32px" height="32px" src="../assets/logo48.png">
+            <h1>Latexicus</h1>
+        </span>
 
         <div>
             <label id="language_dropdown" for="lang-select"></label>
@@ -22,9 +27,8 @@
 
     <hr>
     <h3 id="caveats_header" style="margin-bottom: 0px;"></h3>
-    <ul>
+    <ul style="padding-left: 24px;">
         <li id="caveat_beta"></li>
-        <li id="caveat_tested"></li>
     </ul>
 
     <hr>

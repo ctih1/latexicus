@@ -1,6 +1,6 @@
 {
   "name": "latexicus",
-  "version": "0.3.6",
+  "version": "0.4.0",
   "description": "",
   "license": "MIT",
   "author": "Onni Nevala",
@@ -11,7 +11,7 @@
     "build:latexicus": "webpack --config webpack.config.latexicus.js",
     "build:popup": "webpack --config webpack.config.popup.js",
     "build": "webpack --config webpack.config.latexicus.js && webpack --config webpack.config.popup.js",
-    "package": "web-ext build --overwrite-dest --ignore-files LICENSE package.json package-lock.json README.md tsconfig.json update_version.py webpack.config.*.js src/",
+    "package": "web-ext build --overwrite-dest --ignore-files LICENSE package.json package-lock.json README.md tsconfig.json update_version.py webpack.config.*.js assets/logo512.png src/",
     "publish:mozilla": "web-ext sign --channel=listed --approval-timeout=0"
   },
   "dependencies": {

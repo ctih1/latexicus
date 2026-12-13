@@ -25,7 +25,7 @@ if (window) {
 
             try {
                 const date = new Date();
-                if (date.getDate() === 14 && date.getMonth() + 1 === 2) {
+                if (date.getDate() === 14 && date.getMonth() + 1 === 2 && false) {
                     new Notification(await t("valentines_notif"), 2000).show();
                 }
                 document.getElementById("report-section")!.style.display = "none";
