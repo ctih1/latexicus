@@ -10,10 +10,24 @@ if (window) {
     (async () => {
         const settings = await Settings.getInstance();
 
-        if (!settings.getSetting("hide-loaded")) {
+        if (!(await settings.getSetting("hide-loaded"))) {
             new Notification(await t("notification_loaded"), 3000).show();
         }
+
+        if ((await settings.getSetting("_acceptedPrivacy")) === undefined) {
+            new Notification(await t("privacy_notice_notification"), 14000, "warn").show();
+        }
         addLatexicusIndicators(await settings.getSetting("hide-green-dot"));
+
+        const showReportButton = () => {
+            settings.getSetting("_acceptedPrivacy").then(accepted => {
+                if (!accepted) return;
+
+                setTimeout(() => {
+                    document.getElementById("report-section")!.style.display = "flex";
+                }, 250);
+            });
+        };
 
         addEventListener("paste", async e => {
             if (!e.clipboardData) {
@@ -71,9 +85,7 @@ if (window) {
                 document.body.dataset.latexicusInput = text;
                 document.body.dataset.latexicusOutput = convertedText;
 
-                setTimeout(() => {
-                    document.getElementById("report-section")!.style.display = "flex";
-                }, 250);
+                showReportButton();
 
                 if (/\\log\s?_[0-9]*/.test(text) && false) {
                     new Notification(await t("arbit_log_warn"), 9000, "warn").show();
@@ -87,11 +99,8 @@ if (window) {
             } catch (exception) {
                 document.body.dataset.latexicusOutput = exception as string;
                 logg("warn", `Exception while converting: ${exception as string}`);
+                showReportButton();
                 new Notification(exception as string, 15000, "error").show();
-
-                setTimeout(() => {
-                    document.getElementById("report-section")!.style.display = "flex";
-                }, 250);
             }
         });
     })();

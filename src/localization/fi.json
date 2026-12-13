@@ -24,7 +24,7 @@
     "caveat_tested": "Latexicusia on testattu ainoastaan Novan ja Sanomapron tuottamalla LaTeXilla.",
     "noticed_error_label": "Virhe vastauksessa?",
     "send_error_button": "Lähetä tarkistettavaksi",
-    "send_error_button_clarification": "Kirjautumista ei vaadita, raportti lähetetään anonyymisesti.",
+    "send_error_button_clarification": "Kirjautumista ei vaadita.",
     "hide_error_prompt_h": "Piilota virheen ilmoitus",
     "hide_error_prompt_d": "Piilottaa pienen virheilmoitus-näppäimen näytön alareunasta.",
     "send_error_request_sent": "Raportti lähetetty.",
@@ -42,5 +42,15 @@
     "error_parser": "Virhe laskussa: {error}",
     "vote_feature_h": "Äänestä seuraavaa ominaisuutta",
     "vote_feature_d": "Antaa sinun valita mikä ominaisuus lisätään Latexicuseen seuraavaksi.",
-    "arbit_log_warn": "Latexicus ei vielä tue muita logaritmeja kuin lg ja ln."
+    "arbit_log_warn": "Latexicus ei vielä tue muita logaritmeja kuin lg ja ln.",
+    "privacy_notice_notification": "Vahvista yksityisyysvalinnat asetuksista.",
+    "settings_button": "Asetukset",
+    "privacy_header": "Tietosuojaseloste",
+    "non_auto_bug_report_h": "Bugireporttijärjestelmä",
+    "non_auto_bug_report_d": "Antaa sinun ilmoittaa bugeista painikkeen avulla täyttämättä mitään tietoja itse.",
+    "privacy_accept": "Hyväksy",
+    "privacy_decline": "Kieltäydy",
+    "misc_header": "Muut",
+    "install_id_h": "Asennuksen tunnus:",
+    "saved_bug_reports_h": "Tallennetut bugireportit (laitteella):"
 }

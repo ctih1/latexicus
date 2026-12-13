@@ -29,7 +29,8 @@ class NotificationBox {
         window.document.body.appendChild(this.notificationBox);
 
         this.notificationClear = document.createElement("button");
-        this.notificationClear.style = "width: 100%; margin-bottom: 12px";
+        this.notificationClear.style =
+            "width: 168px; margin-left: auto; margin-right: 4px; margin-bottom: 12px";
         this.notificationClear.className =
             "key rounded-sm border border-blue text-xl transition-all duration-75 scale-100 active:scale-97 bg-red text-white border-none";
         this.notificationClear.onclick = _ => this.clear();

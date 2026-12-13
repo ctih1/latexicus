@@ -9,7 +9,7 @@
 </head>
 
 <body style="min-width:350px">
-    <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div id="latexicus-header" style="display: flex; justify-content: space-between; align-items: center;">
         <span style="display: flex; column-gap: 8px; align-items: center;">
             <img draggable="false" width="32px" height="32px" src="../assets/logo48.png">
             <h1>Latexicus</h1>
@@ -22,10 +22,10 @@
                 <option value="en">English</option>
             </select>
         </div>
-
     </div>
 
     <hr>
+
     <h3 id="caveats_header" style="margin-bottom: 0px;"></h3>
     <ul style="padding-left: 24px;">
         <li id="caveat_beta"></li>
@@ -80,8 +80,25 @@
     </div>
 
     <hr>
+
     <h3 id="submit_feedback"></h3>
     <p id="support_email"></p>
+
+    <hr id="privacy-scren-anchor">
+
+    <div id="privacy-screen">
+        <h3 id="privacy_header"></h3>
+        <iframe style="width: 100%" src="privacy.html"></iframe>
+
+        <h4 id="non_auto_bug_report_h" style="margin-bottom: 0px;"></h4>
+        <span id="non_auto_bug_report_d"></span>
+        <button id="privacy_accept"></button>
+        <button id="privacy_decline"></button>
+    </div>
+
+    <h4 style="margin-bottom: 4px;" id="misc_header"></h4>
+    <p><span id="install_id_h"></span><span id="install_id_value"></span></p>
+    <p><span id="saved_bug_reports_h"></span><span id="saved_bug_reports_value"></span></p>
 
     <hr>
     <h4 id="special_thanks" style="margin-bottom: 0px;"></h4>
@@ -89,6 +106,7 @@
         <li><a href="https://github.com/escherpad/latex-parser">escherpad's latex-parser</a></li>
         <li><a href="https://github.com/silentmatt/expr-eval">silentmatt's expr-eval</a></li>
     </ul>
+
 
     <script src="popup-bundle.js"></script>
 </body>

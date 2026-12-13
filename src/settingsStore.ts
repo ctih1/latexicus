@@ -1,6 +1,6 @@
 import { logg } from "./loggy";
 
-export const VERSION="0.4.0";
+export const VERSION = "0.4.0";
 
 export interface BugReport {
     inputText: string;
@@ -13,6 +13,7 @@ export interface InternalSettings {
     _latestAckVersion: string | undefined;
     _installId: string | undefined;
     _bugReports: BugReport[];
+    _acceptedPrivacy: boolean | undefined;
 }
 
 export interface SettingsTypes extends InternalSettings {
@@ -35,6 +36,7 @@ export const DefaultValues: SettingsTypes = {
     "hide-loaded": false,
     "equals-strategy": "longer",
     "lang-select": "fi",
+    "_acceptedPrivacy": undefined,
     "_installId": undefined,
     "_latestAckVersion": undefined,
     "_bugReports": []
@@ -44,7 +46,10 @@ export default class Settings {
     private static instance: Settings;
 
     private async initSettings() {
-        if (!(await this.getSetting("_installId"))) {
+        if (
+            (await this.getSetting("_acceptedPrivacy")) === true &&
+            !(await this.getSetting("_installId"))
+        ) {
             logg("info", "Setting random install id");
             this.setSetting("_installId", randomString(8));
         }
@@ -101,7 +106,8 @@ export default class Settings {
 
     public async getSetting<K extends keyof SettingsTypes>(key: K): Promise<SettingsTypes[K]> {
         const value = await browser.storage.sync.get(key);
-        return (value[key] as SettingsTypes[K]) || DefaultValues[key];
+        const settingValue = value[key];
+        return settingValue === undefined ? DefaultValues[key] : (settingValue as SettingsTypes[K]);
     }
 }
 

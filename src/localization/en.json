@@ -24,7 +24,7 @@
     "caveat_tested": "Latexicus has only been tested with Nova and Sanomapro's LaTeX implementations.",
     "noticed_error_label": "Error in the output?",
     "send_error_button": "Send sample",
-    "send_error_button_clarification": "No sign-in required, report will be sent anonymously.",
+    "send_error_button_clarification": "No sign-in required.",
     "hide_error_prompt_h": "Hide error prompt",
     "hide_error_prompt_d": "Hides the small error reporting box at the bottom of the screen.",
     "send_error_request_sent": "Report sent.",
@@ -42,5 +42,15 @@
     "error_parser": "Calculation error: {error}",
     "vote_feature_h": "Vote for the next feature",
     "vote_feature_d": "Allows you to vote for what you want Latexicus to have next.",
-    "arbit_log_warn": "Latexicus does not support logarithms other than lg and ln yet."
+    "arbit_log_warn": "Latexicus does not support logarithms other than lg and ln yet.",
+    "privacy_notice_notification": "Confirm your privacy options from the settings.",
+    "settings_button": "Settings",
+    "privacy_header": "Privacy policy",
+    "non_auto_bug_report_h": "Bug reporting system",
+    "non_auto_bug_report_d": "Lets you report bugs using a button without having to fill in details yourself.",
+    "privacy_accept": "Accept",
+    "privacy_decline": "Decline",
+    "misc_header": "Miscellaneous",
+    "install_id_h": "Installation ID:",
+    "saved_bug_reports_h": "Saved bug reports (local):"
 }

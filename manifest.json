@@ -16,6 +16,9 @@
             ]
         }
     ],
+    "background": {
+        "service_worker": "dist/background.js"
+    },
     "action": {
         "default_popup": "dist/popup.html"
     },
@@ -25,6 +28,7 @@
         "48": "assets/logo48.png",
         "128": "assets/logo128.png"
     },
+    "minimum_chrome_version": "148",
     "browser_specific_settings": {
         "gecko": {
             "id": "latexicu@ctih1.fi",

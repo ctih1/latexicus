@@ -49,6 +49,20 @@ if (isBrowser) {
     (async () => {
         const settings = await Settings.getInstance();
 
+        const settingsButton = document.createElement("button");
+        settingsButton.className = "key transition-all bg-blue-light border-blue-border text-black";
+        settingsButton.style =
+            "position: absolute; bottom: 0px; left: 0px; height: 40px; border-radius: var(--radius-sm); padding: 8px";
+        settingsButton.innerText = await t("settings_button");
+
+        settingsButton.onclick = () => {
+            browser.runtime.sendMessage({
+                action: "popup"
+            });
+        };
+
+        document.getElementById("root")!.appendChild(settingsButton);
+
         if (await settings.getSetting("hide-error-prompt")) {
             return;
         }
@@ -71,15 +85,17 @@ if (isBrowser) {
 >${await t("send_error_button")}</button>
 <p 
     class="text-neutral-400"
-    style="font-size: 0.7rem;"
+    style="font-size: 0.7rem; text-align: center;"
 >${await t("send_error_button_clarification")}</p>
         `;
 
         document.getElementById("root")!.appendChild(reportSection);
 
-        reportSection.addEventListener("click", async _ => {
-            reportSection.innerText = await t("send_error_button_loading");
-            reportSection.setAttribute("disabled", "true");
+        const reportButton = document.getElementById("report-submit")!;
+
+        reportButton.addEventListener("click", async _ => {
+            reportButton.innerText = await t("send_error_button_loading");
+            reportButton.setAttribute("disabled", "true");
             const status = await submitAndSaveReport(
                 document.body.dataset.latexicusInput!,
                 document.body.dataset.latexicusOutput!
@@ -90,8 +106,8 @@ if (isBrowser) {
             } else {
                 new Notification(await t("send_error_request_fail"), 12000, "error").show();
             }
-            reportSection.removeAttribute("disabled");
-            reportSection.innerText = await t("send_error_button");
+            reportButton.removeAttribute("disabled");
+            reportButton.innerText = await t("send_error_button");
         });
     })();
 }
@@ -117,5 +133,3 @@ export function addLatexicusIndicators(addDot: boolean) {
     abicusText.style = "text-align: center";
     abicusText.innerHTML += `<br>Latexicus v${VERSION}`;
 }
-
-export function showReportButton() {}
