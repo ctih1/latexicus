@@ -70,6 +70,11 @@ export function needsMultiplication(
         return false;
     }
 
+    if ((current.text?.replaceAll(")", "").replaceAll("(", "") ?? [])[0] === "^") {
+        logg("verbose", "Deny: now is start of exponent");
+        return false;
+    }
+
     if (last.type === "TeXRaw") {
         if (last.text!.endsWith("+") || last.text!.endsWith("-") || last.text!.endsWith("^")) {
             logg("verbose", "Deny: last TeXRaw & (lastText+ | lastText- | lastText^)");
@@ -98,9 +103,11 @@ export function needsMultiplication(
                 logg("verbose", "Deny: now & last is `frac`");
                 return false;
             }
+
             logg("verbose", "Allow: last=TeXComm & current=TeXComm");
             return true;
         } else {
+            logg("verbose", "Allow: passed TeXComm test");
             return true;
         }
     }
