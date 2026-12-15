@@ -62,6 +62,10 @@ test("division with multiplication", async () => {
     expect(await parseEntireCalculation("\\frac{4}{8}(5-2)")).toBe("(4/8)*(5-2)");
 });
 
+test("division with exponents", async () => {
+    expect(await parseEntireCalculation("(\}frac{2}{3})^{5-1}")).toBe("(2/3)^(5-1)");
+})
+
 test("division with inner functions", async () => {
     expect(await parseEntireCalculation("\\frac{\\frac{2}{8}}{Pi\\cdot8}")).toBe(
         "(((2/8))/(pi*8))"
@@ -168,7 +172,7 @@ test("test stripping letters", async () => {
     expect(await parseEntireCalculation("0{,}005€", { stripLetters: true })).toBe("0.005");
 });
 
-test("logarithms", async () => {
+test("logarithms basic", async () => {
     expect(await parseEntireCalculation("\\log 20")).toBe("log(20)");
     expect(await parseEntireCalculation("\\lg 20")).toBe("lg(20)");
     expect(await parseEntireCalculation("\\ln 20")).toBe("ln(20)");
