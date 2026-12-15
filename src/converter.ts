@@ -318,7 +318,7 @@ export async function convertToString(
 }
 
 export function stripLetters(parsed: string): string {
-    const stripRegex = /([0-9]+)(?!pi|e|.*(sin|cos|tan)|log|ln|lg)([A-Za-z]+)/;
+    const stripRegex = /([0-9]+)(?!pi|e|.*(sin|cos|tan)|log|ln|lg)([A-Za-z€]+)/;
     let result = parsed;
     let parsedRegexPart = stripRegex.exec(parsed);
     let iters = 0;
