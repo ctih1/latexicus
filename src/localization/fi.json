@@ -47,11 +47,16 @@
     "settings_button": "Asetukset",
     "privacy_header": "Tietosuojaseloste",
     "non_auto_bug_report_h": "Bugireporttijärjestelmä",
-    "non_auto_bug_report_d": "Antaa sinun ilmoittaa bugeista painikkeen avulla täyttämättä mitään tietoja itse.",
+    "non_auto_bug_report_d": "Antaa sinun ilmoittaa bugeista painikkeen avulla täyttämättä mitään tietoja itse. Jos kieltäydyt, et voi lähettää bugireportteja.",
     "privacy_accept": "Hyväksy",
     "privacy_decline": "Kieltäydy",
     "misc_header": "Muut",
     "install_id_h": "Asennuksen tunnus:",
     "saved_bug_reports_h": "Tallennetut bugireportit (laitteella):",
-    "feedback_hint": "Voit lähettää bugireportteja helposti käyttämällä sisäänrakennettua pseudoanonyymistä bugireportteria."
+    "feedback_hint": "Voit lähettää bugireportteja helposti käyttämällä sisäänrakennettua pseudoanonyymistä bugireportteria.",
+    "updated_h": "Latexicus on päivitetty uusimpaan versioon",
+    "updated_dismiss": "Okei",
+    "updated_new_feats_h": "Uudet ominaisuudet:",
+    "updated_fixes_h": "Bugikorjauksia:",
+    "bug_solved_h": "Bugi, jonka olet ilmoittanut on korjattu."
 }

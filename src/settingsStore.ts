@@ -1,6 +1,6 @@
 import { logg } from "./loggy";
 
-export const VERSION="0.4.5";
+export const VERSION = "0.4.5";
 
 export interface BugReport {
     inputText: string;
@@ -102,6 +102,19 @@ export default class Settings {
         const reports = await this.getSetting("_bugReports");
         reports.push(report);
         await this.setSetting("_bugReports", reports);
+    }
+
+    public async getBugReports(): Promise<BugReport[]> {
+        logg("info", "Getting bug reports...");
+        return await this.getSetting("_bugReports");
+    }
+
+    public async removeBugReport(report: BugReport) {
+        const reports = await this.getSetting("_bugReports");
+        await this.setSetting(
+            "_bugReports",
+            reports.filter(rep => rep.caseId !== report.caseId)
+        );
     }
 
     public async getSetting<K extends keyof SettingsTypes>(key: K): Promise<SettingsTypes[K]> {

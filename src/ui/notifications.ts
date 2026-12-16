@@ -41,7 +41,7 @@ class NotificationBox {
     }
 
     public static getInstance(): NotificationBox {
-        if (!NotificationBox.instance) {
+        if (NotificationBox.instance === undefined) {
             NotificationBox.instance = new NotificationBox();
         }
 
@@ -77,6 +77,7 @@ class NotificationBox {
 
     public removeNotification(id: string) {
         logg("info", `Removing notification: ${id}`);
+        logg("verbose", `Notifications: ${JSON.stringify(this.notifications, undefined, 2)}`);
 
         const [element, timeout] = this.notifications.filter(
             el => el[0].id === `notification-${id}`
@@ -87,6 +88,8 @@ class NotificationBox {
 
     public clear() {
         logg("info", "Clearing notifications");
+        logg("verbose", `Notifications: ${JSON.stringify(this.notifications, undefined, 2)}`);
+
         for (const notification of this.notifications) {
             console.log(notification);
             notification[0].remove();
@@ -117,11 +120,18 @@ export class Notification {
 
         const notificationBox = NotificationBox.getInstance();
 
+        const notificationElement = document.createElement("div");
+        notificationElement.style = "display: flex; align-items: center;";
+
         const logElement: HTMLParagraphElement = document.createElement("p");
         logElement.className = "text-xl";
         logElement.classList.add("notification-element");
         logElement.style = "max-with: 90ch";
-        const notifId: string = randomString(8);
+
+        const removeButton = document.createElement("button");
+        removeButton.style =
+            "border-radius: 8px; align-items: center; margin-left: 8px; background-color: rgb(239, 239, 239); width: 24px; height: 14px; padding-bottom: 30px;";
+        removeButton.innerText = "x";
 
         logElement.innerText = this.text;
 
@@ -133,9 +143,18 @@ export class Notification {
             logElement.innerText = "⚠︎:" + this.text;
             logElement.style.color = "#e9a920";
         }
+        if (this.type === "info") {
+            logElement.innerText = "ⓘ:" + this.text;
+        }
 
-        logElement.id = `notification-${notifId}`;
-        notificationBox.addNotification(logElement, this.timeoutMs);
+        notificationElement.id = `notification-${this.id}`;
+        notificationElement.append(logElement);
+        notificationElement.append(removeButton);
+
+        notificationBox.addNotification(notificationElement, this.timeoutMs);
+        removeButton.onclick = () => {
+            notificationBox.removeNotification(this.id);
+        };
     }
 
     public show(): Notification {

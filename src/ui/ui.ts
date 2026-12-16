@@ -1,6 +1,6 @@
 import { t } from "../localization";
 import { logg } from "../loggy";
-import Settings, { randomString, VERSION } from "../settingsStore";
+import Settings, { BugReport, randomString, VERSION } from "../settingsStore";
 import { Notification } from "./notifications";
 
 try {
@@ -8,6 +8,35 @@ try {
     var isBrowser = true;
 } catch (e) {
     var isBrowser = false;
+}
+
+async function checkSolvedBugReports(): Promise<BugReport[] | false> {
+    const settings = await Settings.getInstance();
+
+    if (!settings.getSetting("_acceptedPrivacy")) {
+        return false;
+    }
+
+    const res = await fetch("https://ctih1.fi/api/latexicus");
+    if (!res.ok) {
+        logg("warn", "Failed to get bug reports.");
+        return false;
+    }
+
+    const data = await res.json();
+
+    const bugReports = await settings.getBugReports();
+    if (bugReports.length === 0) {
+        logg("info", "No bug reports stored.");
+        return [];
+    }
+
+    const solvedReports = bugReports.filter(
+        report => (data.ids as string[]).indexOf(report.caseId) !== -1
+    );
+
+    logg("info", `Solved reports: ${JSON.stringify(solvedReports)}`);
+    return solvedReports;
 }
 
 async function submitAndSaveReport(currentLatex: string, output: string): Promise<boolean> {
@@ -63,7 +92,7 @@ if (isBrowser) {
 
         document.getElementById("root")!.appendChild(settingsButton);
 
-        if (await settings.getSetting("hide-error-prompt") && false) {
+        if ((await settings.getSetting("hide-error-prompt")) && false) {
             return;
         }
 
@@ -108,6 +137,16 @@ if (isBrowser) {
             }
             reportButton.removeAttribute("disabled");
             reportButton.innerText = await t("send_error_button");
+        });
+
+        checkSolvedBugReports().then(async solved => {
+            logg("info", "Solved reports");
+            if (solved === false) {
+                return;
+            }
+            for (const report of solved) {
+                new Notification(await t("bug_solved_h"), 18000, "info").show();
+            }
         });
     })();
 }

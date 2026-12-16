@@ -47,11 +47,16 @@
     "settings_button": "Settings",
     "privacy_header": "Privacy policy",
     "non_auto_bug_report_h": "Bug reporting system",
-    "non_auto_bug_report_d": "Lets you report bugs using a button without having to fill in details yourself.",
+    "non_auto_bug_report_d": "Lets you report bugs using a button without having to fill in details yourself. If you do not accept, you will not be able to report issues.",
     "privacy_accept": "Accept",
     "privacy_decline": "Decline",
     "misc_header": "Miscellaneous",
     "install_id_h": "Installation ID:",
     "saved_bug_reports_h": "Saved bug reports (local):",
-    "feedback_hint": "You can submit bug reports easily with the help of the built-in pseudoanonymous bug reporter."
+    "feedback_hint": "You can submit bug reports easily with the help of the built-in pseudoanonymous bug reporter.",
+    "updated_h": "Latexicus has been updated",
+    "updated_dismiss": "Okay",
+    "updated_new_feats_h": "New features:",
+    "updated_fixes_h": "Bug fixes:",
+    "bug_solved_h": "A bug you reported has been solved."
 }
