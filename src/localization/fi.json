@@ -47,7 +47,7 @@
     "settings_button": "Asetukset",
     "privacy_header": "Tietosuojaseloste",
     "non_auto_bug_report_h": "Bugireporttijärjestelmä",
-    "non_auto_bug_report_d": "Antaa sinun ilmoittaa bugeista painikkeen avulla täyttämättä mitään tietoja itse. Jos kieltäydyt, et voi lähettää bugireportteja.",
+    "non_auto_bug_report_d": "Antaa sinun ilmoittaa bugeista painikkeen avulla täyttämättä mitään tietoja itse. Jos kieltäydyt, ET VOI lähettää bugireportteja.",
     "privacy_accept": "Hyväksy",
     "privacy_decline": "Kieltäydy",
     "misc_header": "Muut",
@@ -58,5 +58,6 @@
     "updated_dismiss": "Okei",
     "updated_new_feats_h": "Uudet ominaisuudet:",
     "updated_fixes_h": "Bugikorjauksia:",
-    "bug_solved_h": "Bugi, jonka olet ilmoittanut on korjattu."
+    "bug_solved_h": "Bugi, jonka olet ilmoittanut on korjattu.",
+    "update_ignore_button": "Älä näytä päivitysmuutoksia tulevaisuudessa."
 }

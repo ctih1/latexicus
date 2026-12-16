@@ -1,9 +1,10 @@
 import { parseEntireCalculation } from "./converter";
 import { addLatexicusIndicators } from "./ui/ui";
 import { Notification } from "./ui/notifications";
+import { Modal } from "./ui/modal";
 
-import { t } from "./localization";
-import Settings from "./settingsStore";
+import { formatChangeNotes, t } from "./localization";
+import Settings, { VERSION } from "./settingsStore";
 import { logg } from "./loggy";
 
 if (window) {
@@ -18,6 +19,33 @@ if (window) {
             new Notification(await t("privacy_notice_notification"), 14000, "warn").show();
         }
         addLatexicusIndicators(await settings.getSetting("hide-green-dot"));
+
+        if (
+            (await settings.getSetting("_latestAckVersion")) !== VERSION &&
+            !(await settings.getSetting("hide-patch-notes"))
+        ) {
+            const description = await formatChangeNotes(VERSION);
+            if (!description) return;
+
+            Modal.getInstance().show(await t("updated_h"), description, [
+                {
+                    callback: async () => {
+                        await settings.setSetting("_latestAckVersion", VERSION);
+                        Modal.getInstance().hide();
+                    },
+                    text: await t("updated_dismiss"),
+                    style: "primary"
+                },
+                {
+                    callback: async () => {
+                        await settings.setSetting("hide-patch-notes", true);
+                        Modal.getInstance().hide();
+                    },
+                    text: await t("update_ignore_button"),
+                    style: "danger-text"
+                }
+            ]);
+        }
 
         const showReportButton = () => {
             settings.getSetting("_acceptedPrivacy").then(accepted => {

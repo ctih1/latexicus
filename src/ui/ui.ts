@@ -141,11 +141,12 @@ if (isBrowser) {
 
         checkSolvedBugReports().then(async solved => {
             logg("info", "Solved reports");
-            if (solved === false) {
+            if (solved === false || solved.length === 0) {
                 return;
             }
             for (const report of solved) {
-                new Notification(await t("bug_solved_h"), 18000, "info").show();
+                new Notification(await t("bug_solved_h"), 58000, "info").show();
+                await settings.removeBugReport(report);
             }
         });
     })();

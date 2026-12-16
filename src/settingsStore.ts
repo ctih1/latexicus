@@ -1,6 +1,6 @@
 import { logg } from "./loggy";
 
-export const VERSION = "0.4.5";
+export const VERSION = "0.4.6";
 
 export interface BugReport {
     inputText: string;
@@ -14,6 +14,7 @@ export interface InternalSettings {
     _installId: string | undefined;
     _bugReports: BugReport[];
     _acceptedPrivacy: boolean | undefined;
+    _hasInitialized: boolean;
 }
 
 export interface SettingsTypes extends InternalSettings {
@@ -25,6 +26,7 @@ export interface SettingsTypes extends InternalSettings {
     "hide-error-prompt": boolean;
     "always-convert": boolean;
     "b-tools": boolean;
+    "hide-patch-notes": boolean;
 }
 
 export const DefaultValues: SettingsTypes = {
@@ -36,22 +38,33 @@ export const DefaultValues: SettingsTypes = {
     "hide-loaded": false,
     "equals-strategy": "longer",
     "lang-select": "fi",
+    "hide-patch-notes": false,
     "_acceptedPrivacy": undefined,
     "_installId": undefined,
     "_latestAckVersion": undefined,
-    "_bugReports": []
+    "_bugReports": [],
+    "_hasInitialized": false
 };
 
 export default class Settings {
     private static instance: Settings;
 
     private async initSettings() {
+        if ((await this.getSetting("_acceptedPrivacy")) !== undefined) {
+            await this.setSetting("_hasInitialized", true);
+        }
         if (
             (await this.getSetting("_acceptedPrivacy")) === true &&
             !(await this.getSetting("_installId"))
         ) {
             logg("info", "Setting random install id");
             this.setSetting("_installId", randomString(8));
+        }
+
+        if (!(await this.getSetting("_hasInitialized"))) {
+            logg("info", "Setting up ack version");
+            await this.setSetting("_latestAckVersion", VERSION);
+            await this.setSetting("_hasInitialized", true);
         }
 
         await this.populateWithDefaults();

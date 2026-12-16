@@ -1,0 +1,28 @@
+{
+    "0.4.6": {
+        "features": [
+            {
+                "fi": "Tuki logaritmeille (kuten log₂)",
+                "en": "Full support for logarithms (such as log₂)"
+            },
+            {
+                "fi": "Tuki oletetulle kertomerkille, kuten (5-2)(8+2) -> (5-2)×(8+2)",
+                "en": "Unspecified multiplication such as (5-2)(8+2) -> (5-2)×(8+2)"
+            },
+            {
+                "fi": "Tuki toistuvalle numeroille, jotka on merkitty kolmella pisteellä. Esimerkiksi 1,66... nyt muunnetaan 1.66666:ksi",
+                "en": "Support for marking repeating numbers with ellipsis. Example: 1,66... now gets converted into 1.6666666"
+            }
+        ],
+        "fixes": [
+            {
+                "fi": "Bugi eksponenttien ja jakolaskujen kanssa jossa kertomerkki lisättiin ennen eksponenttia.",
+                "en": "Bug with exponents and division where a multiplication sign was placed infront of an exponent."
+            },
+            {
+                "fi": "Ongelma Latexicuksen kanssa jos bugireporttinäppäin oli otettu pois käytöstä asetuksista.",
+                "en": "Problem with Latexicus if the bug reporting button had been disabled from the settings."
+            }
+        ]
+    }
+}
