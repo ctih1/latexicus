@@ -39,6 +39,7 @@ if (window) {
                 {
                     callback: async () => {
                         await settings.setSetting("hide-patch-notes", true);
+                        await settings.setSetting("_latestAckVersion", VERSION);
                         Modal.getInstance().hide();
                     },
                     text: await t("update_ignore_button"),
