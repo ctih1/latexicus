@@ -373,6 +373,7 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
             .replaceAll("\\Pi", "Pi")
             .replaceAll("Pi", "\\Pi")
             .replaceAll("pi", "\\pi")
+            .replaceAll("\\ ", "")
             .replaceAll(" ", "")
     );
 
