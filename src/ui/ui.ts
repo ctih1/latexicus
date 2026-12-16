@@ -63,7 +63,7 @@ if (isBrowser) {
 
         document.getElementById("root")!.appendChild(settingsButton);
 
-        if (await settings.getSetting("hide-error-prompt")) {
+        if (await settings.getSetting("hide-error-prompt") && false) {
             return;
         }
 
