@@ -63,8 +63,11 @@ test("division with multiplication", async () => {
 });
 
 test("division with exponents", async () => {
-    expect(await parseEntireCalculation("(\}frac{2}{3})^{5-1}")).toBe("(2/3)^(5-1)");
-})
+    expect(await parseEntireCalculation("(\\frac{2}{3})^{5-1}")).toBe("((2/3))^(5-1)");
+    expect(await parseEntireCalculation("(\\frac{(\\frac{2}{4})^2}{3})^{5-1}")).toBe(
+        "(((((2/4))^2)/3))^(5-1)"
+    );
+});
 
 test("division with inner functions", async () => {
     expect(await parseEntireCalculation("\\frac{\\frac{2}{8}}{Pi\\cdot8}")).toBe(
