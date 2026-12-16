@@ -353,7 +353,18 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
     let lastToken: FuckedToken | undefined = undefined;
     let output = "";
 
-    calc = calc.replaceAll("\\left", "").replaceAll("\\right", "").replaceAll(" ", "");
+    calc = calc
+        .replaceAll("\\left", "")
+        .replaceAll("\\right", "")
+        .replaceAll(" ", "")
+        .replaceAll("{,}", ".")
+        .replaceAll("°", "")
+        .replaceAll("\\pi", "pi")
+        .replaceAll("\\Pi", "Pi")
+        .replaceAll("Pi", "\\Pi")
+        .replaceAll("pi", "\\pi")
+        .replaceAll("\\ ", "")
+        .replaceAll(" ", "");
 
     // gpt made regex
     const exponentParensRegex = /(.*)\^\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)/;
@@ -372,17 +383,15 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
         logg("info", `Rewrote logarithm: ${oldCalc}->${calc}`);
     }
 
-    const tokens = latexParser.parse(
-        calc
-            .replaceAll("{,}", ".")
-            .replaceAll("°", "")
-            .replaceAll("\\pi", "pi")
-            .replaceAll("\\Pi", "Pi")
-            .replaceAll("Pi", "\\Pi")
-            .replaceAll("pi", "\\pi")
-            .replaceAll("\\ ", "")
-            .replaceAll(" ", "")
-    );
+    const infiniteRepeatingRegex = /(.*)([0-9]+(?:\.|\,){1}[0-9]+)\.{3}(.*)/;
+    while (infiniteRepeatingRegex.test(calc)) {
+        const result = infiniteRepeatingRegex.exec(calc)!;
+        const oldCalc = calc;
+        calc = `${result[1] ?? ""}${result[2] + result[2][result[2].length - 1].repeat(5)}${result[3] ?? ""}`;
+        logg("info", `Rewrote infinite repeating: ${oldCalc}->${calc}`);
+    }
+
+    const tokens = latexParser.parse(calc);
 
     if (!tokens.value) {
         logg("error", `No token value: ${JSON.stringify(calc)}\n${JSON.stringify(tokens)}`);

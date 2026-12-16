@@ -272,3 +272,8 @@ test("logarithms", async () => {
         "(log(10000000)/log(2))"
     );
 });
+
+test("infinite repeating", async () => {
+    expect(await parseEntireCalculation("1,66...")).toBe("1,6666666");
+    expect(await parseEntireCalculation("\\frac{1,66...}{2}")).toBe("(1,6666666/2)");
+});
