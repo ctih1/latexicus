@@ -23,7 +23,7 @@ export class Modal {
 
         this.element = document.createElement("div");
         this.element.style =
-            "min-height: 50vh; max-width: 700px; width: 95%; background-color: white; position: relative; margin: auto; border-radius: 12px; padding: 1em;";
+            "max-width: 700px; width: 95%; background-color: white; position: relative; margin: auto; border-radius: 12px; padding: 1em;";
 
         this.headerElement = document.createElement("h2");
         this.headerElement.style =

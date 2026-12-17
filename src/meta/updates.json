@@ -35,6 +35,12 @@
                 "en": "Modal layout being broken",
                 "fi": "Ponnahdusikkunan rajat"
             }
+        ],
+        "features": [
+            {
+                "en": "Ability to include spaces in number formatting",
+                "fi": "Välilyönnit poistetaan numeroista automaattisesti, jolloin esim. 120 000 muunnetaan 120000"
+            }
         ]
     }
 }
