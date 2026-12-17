@@ -63,7 +63,7 @@ if (window) {
                 return;
             }
 
-            let text = e.clipboardData.getData("text").replaceAll(" ", "");
+            let text = e.clipboardData.getData("text");
             document.body.dataset.latexicusInput = text || "";
 
             try {

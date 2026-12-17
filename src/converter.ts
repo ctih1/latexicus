@@ -345,17 +345,10 @@ export function stripLetters(parsed: string): string {
 }
 
 export async function parseEntireCalculation(calc: string, options: Options = {}): Promise<string> {
-    if (options.stripLetters) {
-        options.stripLetters = false;
-        const result = await parseEntireCalculation(calc, options);
-        return await stripLetters(result);
-    }
-    let lastToken: FuckedToken | undefined = undefined;
-    let output = "";
-
     calc = calc
         .replaceAll("\\left", "")
         .replaceAll("\\right", "")
+        .replaceAll("\\ ", "")
         .replaceAll(" ", "")
         .replaceAll("{,}", ".")
         .replaceAll("°", "")
@@ -363,8 +356,18 @@ export async function parseEntireCalculation(calc: string, options: Options = {}
         .replaceAll("\\Pi", "Pi")
         .replaceAll("Pi", "\\Pi")
         .replaceAll("pi", "\\pi")
-        .replaceAll("\\ ", "")
-        .replaceAll(" ", "");
+        .replaceAll(" ", "")
+        .toString();
+
+    logg("info", `Processed calculation: ${calc}`);
+
+    if (options.stripLetters) {
+        options.stripLetters = false;
+        const result = await parseEntireCalculation(calc, options);
+        return await stripLetters(result);
+    }
+    let lastToken: FuckedToken | undefined = undefined;
+    let output = "";
 
     // gpt made regex
     const exponentParensRegex = /(.*)\^\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}(.*)/;
